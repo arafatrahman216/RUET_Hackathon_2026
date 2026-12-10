@@ -1,0 +1,332 @@
+{
+  "_note": "One sample request per event type (synthetic, session S-DEMO). Fields per Problem Statement 7.3-7.7.",
+  "SESSION_START": {
+    "session_id": "S-DEMO",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "received_at": "2026-12-10T22:30:00+06:00",
+    "config": {
+      "night_start": "2026-12-10T22:30:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+        {
+          "account_id": "A-113",
+          "customer_id": "C-113",
+          "balance": 80000
+        },
+        {
+          "account_id": "A-200",
+          "customer_id": "C-200",
+          "balance": 5000
+        }
+      ],
+      "rules": {
+        "version": "R-1",
+        "default": {
+          "decision": "APPROVE",
+          "reason": "NONE"
+        },
+        "rules": [
+          {
+            "id": "R-ATO-02",
+            "priority": 10,
+            "enabled": true,
+            "text": "If the customer's SIM was swapped 60 minutes ago or less, and it's a transfer to a payee they have never paid before, and on top of both of those either the amount is 50000 Taka or more or the account has already sent 1 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, then decline it as an account takeover, freeze the account, and don't check any further rules."
+          }
+        ]
+      }
+    }
+  },
+  "LOGIN": {
+    "session_id": "S-DEMO",
+    "seq": 2,
+    "type": "LOGIN",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "received_at": "2026-12-10T23:00:00+06:00",
+    "customer": {
+      "id": "C-113",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi",
+      "account_age_days": 1460,
+      "last_active_days": 1
+    },
+    "device_id": "D-ff02",
+    "geo": "Dhaka",
+    "success": false
+  },
+  "SIM_SWAP": {
+    "session_id": "S-DEMO",
+    "seq": 3,
+    "type": "SIM_SWAP",
+    "ts": "2026-12-10T23:01:00+06:00",
+    "received_at": "2026-12-10T23:01:00+06:00",
+    "customer": {
+      "id": "C-113",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi",
+      "account_age_days": 1460,
+      "last_active_days": 1
+    }
+  },
+  "DEVICE_CHANGE": {
+    "session_id": "S-DEMO",
+    "seq": 4,
+    "type": "DEVICE_CHANGE",
+    "ts": "2026-12-10T23:02:00+06:00",
+    "received_at": "2026-12-10T23:02:00+06:00",
+    "customer": {
+      "id": "C-113",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi",
+      "account_age_days": 1460,
+      "last_active_days": 1
+    },
+    "old_device_id": "D-aa01",
+    "new_device_id": "D-ff02"
+  },
+  "PASSWORD_RESET": {
+    "session_id": "S-DEMO",
+    "seq": 5,
+    "type": "PASSWORD_RESET",
+    "ts": "2026-12-10T23:03:00+06:00",
+    "received_at": "2026-12-10T23:03:00+06:00",
+    "customer": {
+      "id": "C-113",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi",
+      "account_age_days": 1460,
+      "last_active_days": 1
+    },
+    "device_id": "D-ff02",
+    "method": "CALL_CENTER"
+  },
+  "BENEFICIARY_ADD": {
+    "session_id": "S-DEMO",
+    "seq": 6,
+    "type": "BENEFICIARY_ADD",
+    "ts": "2026-12-10T23:04:00+06:00",
+    "received_at": "2026-12-10T23:04:00+06:00",
+    "customer": {
+      "id": "C-113",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi",
+      "account_age_days": 1460,
+      "last_active_days": 1
+    },
+    "beneficiary": {
+      "account_id": "X-771",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders"
+    }
+  },
+  "RULES_UPDATE": {
+    "session_id": "S-DEMO",
+    "seq": 7,
+    "type": "RULES_UPDATE",
+    "ts": "2026-12-10T23:05:00+06:00",
+    "received_at": "2026-12-10T23:05:00+06:00",
+    "rules": {
+      "version": "R-2",
+      "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+      },
+      "rules": [
+        {
+          "id": "R-CT-01",
+          "priority": 5,
+          "enabled": true,
+          "text": "Hold it for the analysts as card testing, and keep checking the rest, when the same card has made 3 or more card payments of 100 Taka or less in the 10 minutes before this one."
+        }
+      ]
+    }
+  },
+  "TRANSFER": {
+    "session_id": "S-DEMO",
+    "seq": 8,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:06:00+06:00",
+    "received_at": "2026-12-10T23:06:00+06:00",
+    "customer": {
+      "id": "C-113",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi",
+      "account_age_days": 1460,
+      "last_active_days": 1
+    },
+    "account_id": "A-113",
+    "amount": 15000,
+    "rail": "NPSB",
+    "device_id": "D-ff02",
+    "geo": "Dhaka",
+    "counterparty": {
+      "account_id": "X-771",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+    },
+    "memo": "invest bonus"
+  },
+  "TRANSFER_INTERNAL": {
+    "session_id": "S-DEMO",
+    "seq": 9,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:07:00+06:00",
+    "received_at": "2026-12-10T23:07:00+06:00",
+    "customer": {
+      "id": "C-113",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi",
+      "account_age_days": 1460,
+      "last_active_days": 1
+    },
+    "account_id": "A-113",
+    "amount": 2000,
+    "rail": "INTERNAL",
+    "device_id": "D-ff02",
+    "geo": "Rajshahi",
+    "counterparty": {
+      "account_id": "A-200",
+      "bank": "Byte City Bank",
+      "name": "Karim",
+      "first_seen": "2025-06-01"
+    },
+    "memo": null
+  },
+  "MFS_CASHOUT": {
+    "session_id": "S-DEMO",
+    "seq": 10,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T23:08:00+06:00",
+    "received_at": "2026-12-10T23:08:00+06:00",
+    "customer": {
+      "id": "C-113",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi",
+      "account_age_days": 1460,
+      "last_active_days": 1
+    },
+    "account_id": "A-113",
+    "amount": 5000,
+    "agent_id": "AG-55",
+    "geo": "Dhaka",
+    "memo": "Cash"
+  },
+  "CARD_TXN": {
+    "session_id": "S-DEMO",
+    "seq": 11,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T23:09:00+06:00",
+    "received_at": "2026-12-10T23:09:00+06:00",
+    "customer": {
+      "id": "C-113",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi",
+      "account_age_days": 1460,
+      "last_active_days": 1
+    },
+    "account_id": "A-113",
+    "amount": 90,
+    "card_id": "CARD-9",
+    "merchant": {
+      "id": "M-1",
+      "category": "GROCERY",
+      "country": "BD"
+    },
+    "entry_mode": "ONLINE"
+  },
+  "BILL_PAY": {
+    "session_id": "S-DEMO",
+    "seq": 12,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T23:10:00+06:00",
+    "received_at": "2026-12-10T23:10:00+06:00",
+    "customer": {
+      "id": "C-113",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi",
+      "account_age_days": 1460,
+      "last_active_days": 1
+    },
+    "account_id": "A-113",
+    "amount": 1200,
+    "biller_category": "ELECTRICITY"
+  },
+  "SALARY_CREDIT": {
+    "session_id": "S-DEMO",
+    "seq": 13,
+    "type": "SALARY_CREDIT",
+    "ts": "2026-12-10T23:11:00+06:00",
+    "received_at": "2026-12-10T23:11:00+06:00",
+    "customer": {
+      "id": "C-113",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi",
+      "account_age_days": 1460,
+      "last_active_days": 1
+    },
+    "account_id": "A-113",
+    "amount": 40000,
+    "source": "Acme Ltd"
+  },
+  "REMITTANCE_IN": {
+    "session_id": "S-DEMO",
+    "seq": 14,
+    "type": "REMITTANCE_IN",
+    "ts": "2026-12-10T23:12:00+06:00",
+    "received_at": "2026-12-10T23:12:00+06:00",
+    "customer": {
+      "id": "C-113",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi",
+      "account_age_days": 1460,
+      "last_active_days": 1
+    },
+    "account_id": "A-113",
+    "amount": 25000,
+    "source_country": "MY"
+  },
+  "ANALYST_VERDICT": {
+    "session_id": "S-DEMO",
+    "seq": 15,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T23:13:00+06:00",
+    "received_at": "2026-12-10T23:13:00+06:00",
+    "ref_seq": 8,
+    "verdict": "FRAUD"
+  },
+  "SESSION_END": {
+    "session_id": "S-DEMO",
+    "seq": 16,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:30:00+06:00",
+    "received_at": "2026-12-10T23:30:00+06:00"
+  }
+}

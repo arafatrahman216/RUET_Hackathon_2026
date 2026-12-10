@@ -1,0 +1,119 @@
+{
+  "_note": "Response shapes. Numbers are illustrative except where marked from Night 0.",
+  "ack_non_money_event": {
+    "decision": "ACK",
+    "reason_codes": [
+      "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+  },
+  "hold_from_night0_seq6": {
+    "decision": "HOLD",
+    "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+      "R-ATO-03"
+    ],
+    "actions": [],
+    "balance_after": 65000,
+    "facts": {
+      "f.mins_since_sim_swap": 15,
+      "counterparty.is_new": true,
+      "f.out_count_10m": 0,
+      "f.failed_logins_45m": 2
+    },
+    "explanation": "HOLD by R-ATO-03 (ACCOUNT_TAKEOVER); facts: f.mins_since_sim_swap=15, counterparty.is_new=true, f.out_count_10m=0, f.failed_logins_45m=2."
+  },
+  "decline_with_freeze": {
+    "decision": "DECLINE",
+    "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+      "R-ATO-02"
+    ],
+    "actions": [
+      {
+        "type": "FREEZE",
+        "account_id": "A-113"
+      }
+    ],
+    "balance_after": 80000,
+    "facts": {
+      "f.mins_since_sim_swap": 15,
+      "counterparty.is_new": true,
+      "f.out_count_10m": 0,
+      "f.failed_logins_45m": 2
+    },
+    "explanation": "DECLINE by R-ATO-02 (ACCOUNT_TAKEOVER): amount 60000 >= 50000; account frozen; stop."
+  },
+  "money_in_approve": {
+    "decision": "APPROVE",
+    "reason_codes": [
+      "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 105000,
+    "explanation": "Money coming in is always credited; no rules evaluated."
+  },
+  "decline_account_frozen": {
+    "decision": "DECLINE",
+    "reason_codes": [
+      "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 80000,
+    "explanation": "Account A-113 is frozen."
+  },
+  "decline_insufficient_funds": {
+    "decision": "DECLINE",
+    "reason_codes": [
+      "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 3000,
+    "explanation": "Available balance 3000 is lower than amount 5000."
+  },
+  "hold_capacity_exceeded": {
+    "decision": "APPROVE",
+    "reason_codes": [
+      "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+      "R-ATO-03"
+    ],
+    "actions": [],
+    "balance_after": 50000,
+    "facts": {
+      "f.mins_since_sim_swap": 20,
+      "counterparty.is_new": true,
+      "f.out_count_10m": 1,
+      "f.failed_logins_45m": 2
+    },
+    "explanation": "Rules said HOLD (R-ATO-03) but this hour's 5 holds are used; approved."
+  },
+  "default_approve_no_match": {
+    "decision": "APPROVE",
+    "reason_codes": [
+      "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 78000,
+    "facts": {
+      "f.mins_since_sim_swap": null,
+      "counterparty.is_new": false,
+      "f.out_count_10m": 0,
+      "f.failed_logins_45m": 0
+    },
+    "explanation": "No rule matched; default APPROVE."
+  },
+  "health": {
+    "status": "ok"
+  }
+}

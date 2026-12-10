@@ -1,0 +1,168 @@
+{
+  "_note": "Error responses: HTTP status + body {\"error\": CODE}. Both are graded.",
+  "cases": [
+    {
+      "status": 400,
+      "body": {
+        "error": "MALFORMED_JSON"
+      },
+      "example_request": "{\"session_id\": \"S-DEMO\", \"seq\": 2,",
+      "when": "Body not valid JSON or not a JSON object"
+    },
+    {
+      "status": 400,
+      "body": {
+        "error": "MISSING_FIELD"
+      },
+      "example_request": {
+        "session_id": "S-DEMO",
+        "seq": 8,
+        "type": "TRANSFER",
+        "ts": "2026-12-10T23:06:00+06:00",
+        "received_at": "2026-12-10T23:06:00+06:00",
+        "customer": {
+          "id": "C-113",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "avg_monthly_out": 30000,
+          "home_geo": "Rajshahi",
+          "account_age_days": 1460,
+          "last_active_days": 1
+        },
+        "account_id": "A-113",
+        "amount": null,
+        "rail": "NPSB",
+        "device_id": "D-ff02",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-771",
+          "bank": "Eastern Bank",
+          "name": "Rakib Traders",
+          "first_seen": null
+        }
+      },
+      "when": "Required field absent or null (amount is null here)"
+    },
+    {
+      "status": 400,
+      "body": {
+        "error": "INVALID_FIELD"
+      },
+      "example_request": {
+        "session_id": "S-DEMO",
+        "seq": 8,
+        "type": "TRANSFER",
+        "ts": "2026-12-10T23:06:00+06:00",
+        "received_at": "2026-12-10T23:06:00+06:00",
+        "customer": {
+          "id": "C-113",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "avg_monthly_out": 30000,
+          "home_geo": "Rajshahi",
+          "account_age_days": 1460,
+          "last_active_days": 1
+        },
+        "account_id": "A-113",
+        "amount": -50,
+        "rail": "SWIFT",
+        "device_id": "D-ff02",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-771",
+          "bank": "Eastern Bank",
+          "name": "Rakib Traders",
+          "first_seen": null
+        }
+      },
+      "when": "Wrong type / impossible value (non-positive amount, unknown rail, bad timestamp). Real tests have only one problem each."
+    },
+    {
+      "status": 400,
+      "body": {
+        "error": "UNKNOWN_TYPE"
+      },
+      "example_request": {
+        "session_id": "S-DEMO",
+        "seq": 8,
+        "type": "WIRE",
+        "ts": "2026-12-10T23:06:00+06:00",
+        "received_at": "2026-12-10T23:06:00+06:00"
+      },
+      "when": "type not an event type"
+    },
+    {
+      "status": 400,
+      "body": {
+        "error": "UNKNOWN_SESSION"
+      },
+      "example_request": {
+        "session_id": "S-NEVER-STARTED",
+        "seq": 2,
+        "type": "LOGIN",
+        "ts": "2026-12-10T23:00:00+06:00",
+        "received_at": "2026-12-10T23:00:00+06:00",
+        "customer": {
+          "id": "C-113",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "avg_monthly_out": 30000,
+          "home_geo": "Rajshahi",
+          "account_age_days": 1460,
+          "last_active_days": 1
+        },
+        "device_id": "D-1",
+        "geo": "Dhaka",
+        "success": true
+      },
+      "when": "No SESSION_START for this session_id"
+    },
+    {
+      "status": 400,
+      "body": {
+        "error": "UNKNOWN_ACCOUNT"
+      },
+      "example_request": {
+        "session_id": "S-DEMO",
+        "seq": 12,
+        "type": "BILL_PAY",
+        "ts": "2026-12-10T23:10:00+06:00",
+        "received_at": "2026-12-10T23:10:00+06:00",
+        "customer": {
+          "id": "C-113",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "avg_monthly_out": 30000,
+          "home_geo": "Rajshahi",
+          "account_age_days": 1460,
+          "last_active_days": 1
+        },
+        "account_id": "A-999",
+        "amount": 1200,
+        "biller_category": "ELECTRICITY"
+      },
+      "when": "account_id (or INTERNAL counterparty) not in config.accounts"
+    },
+    {
+      "status": 409,
+      "body": {
+        "error": "PAYLOAD_MISMATCH"
+      },
+      "when": "Seq already stored, arriving again with a different payload"
+    },
+    {
+      "status": 409,
+      "body": {
+        "error": "STALE_SEQ"
+      },
+      "when": "Seq arrives after the night already moved past it without it (slot given up after gap timeout)"
+    },
+    {
+      "status": 422,
+      "body": {
+        "error": "COMPILATION_FAILED"
+      },
+      "when": "Could not compile rules on SESSION_START / RULES_UPDATE. Takes the seq's turn; never the expected answer."
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "_note": "English rule text -> compiled rule. The first two are official (Rule Language 1.7, Night 0); the rest are illustrative, written per the desk's conventions.",
+  "samples": [
+    {
+      "source": "official R-2 / R-ATO-02",
+      "text": "Decline it as an account takeover and freeze the account when three things come together: the customer's latest SIM swap was 60 minutes ago or less, it's a transfer to a payee this customer has never paid before, and either the amount is at least 50000 Taka or this account already made at least 1 outgoing payment (a transfer, MFS cash-out, card payment or bill payment) in the 10 minutes before this one. Once that matches, don't check any further rules.",
+      "compiled": {
+        "id": "R-ATO-02",
+        "when": {
+          "all": [
+            {
+              "fact": "f.mins_since_sim_swap",
+              "op": "lte",
+              "value": 60
+            },
+            {
+              "fact": "counterparty.is_new",
+              "op": "eq",
+              "value": true
+            },
+            {
+              "any": [
+                {
+                  "fact": "event.amount",
+                  "op": "gte",
+                  "value": 50000
+                },
+                {
+                  "fact": "f.out_count_10m",
+                  "op": "gte",
+                  "value": 1
+                }
+              ]
+            }
+          ]
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "ACCOUNT_TAKEOVER",
+          "freeze": true
+        },
+        "stop": true
+      }
+    },
+    {
+      "source": "official R-2 / R-ATO-03",
+      "text": "If the customer has failed to log in 2 or more times in the 45 minutes before this event, and their SIM was swapped 60 minutes ago or less, hold it for the analysts as an account takeover, and keep checking the rest.",
+      "compiled": {
+        "id": "R-ATO-03",
+        "when": {
+          "all": [
+            {
+              "fact": "f.failed_logins_45m",
+              "op": "gte",
+              "value": 2
+            },
+            {
+              "fact": "f.mins_since_sim_swap",
+              "op": "lte",
+              "value": 60
+            }
+          ]
+        },
+        "then": {
+          "decision": "HOLD",
+          "reason": "ACCOUNT_TAKEOVER",
+          "freeze": false
+        },
+        "stop": false
+      }
+    },
+    {
+      "source": "illustrative",
+      "text": "Hold it for the analysts as card testing, and keep checking the rest, when the same card has made 3 or more card payments of 100 Taka or less in the 10 minutes before this one.",
+      "compiled": {
+        "id": "R-CT-01",
+        "when": {
+          "fact": "f.small_card_10m",
+          "op": "gte",
+          "value": 3
+        },
+        "then": {
+          "decision": "HOLD",
+          "reason": "CARD_TESTING",
+          "freeze": false
+        },
+        "stop": false
+      }
+    },
+    {
+      "source": "illustrative",
+      "text": "If the customer is an elderly customer and the memo contains any of these, ignoring case: \"gift\", \"lottery\", \"পুরস্কার\", then hold it for the analysts as a social engineering scam, and keep checking the rest.",
+      "compiled": {
+        "id": "R-SE-01",
+        "when": {
+          "all": [
+            {
+              "fact": "event.customer.segment",
+              "op": "eq",
+              "value": "ELDERLY"
+            },
+            {
+              "fact": "event.memo",
+              "op": "contains_any",
+              "value": [
+                "gift",
+                "lottery",
+                "পুরস্কার"
+              ]
+            }
+          ]
+        },
+        "then": {
+          "decision": "HOLD",
+          "reason": "SOCIAL_ENGINEERING_SCAM",
+          "freeze": false
+        },
+        "stop": false
+      }
+    },
+    {
+      "source": "illustrative",
+      "text": "Decline it as mule activity and don't check any further rules if 3 or more different accounts, counting this one, sent transfers to this payee in the 15 minutes before this event.",
+      "compiled": {
+        "id": "R-MULE-01",
+        "when": {
+          "fact": "f.senders_15m",
+          "op": "gte",
+          "value": 3
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "MULE_ACTIVITY",
+          "freeze": false
+        },
+        "stop": true
+      }
+    },
+    {
+      "source": "illustrative",
+      "text": "If the customer was last active more than 365 days before tonight, and it is not the case that both the payment is made from the customer's home location and the amount is less than 5000 Taka, decline it as a dormant reactivation, freeze the account, and don't check any further rules.",
+      "compiled": {
+        "id": "R-DOR-01",
+        "when": {
+          "all": [
+            {
+              "fact": "event.customer.last_active_days",
+              "op": "gt",
+              "value": 365
+            },
+            {
+              "not": {
+                "all": [
+                  {
+                    "fact": "txn.geo_is_home",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "fact": "event.amount",
+                    "op": "lt",
+                    "value": 5000
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "DORMANT_REACTIVATION",
+          "freeze": true
+        },
+        "stop": true
+      }
+    },
+    {
+      "source": "illustrative: undefined fact -> missing",
+      "text": "If the customer's risk score is 80 or more, decline it with no fraud reason, and keep checking the rest.",
+      "compiled": {
+        "id": "R-X-01",
+        "when": {
+          "fact": "undefined.risk_score",
+          "op": "gte",
+          "value": 80
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "NONE",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "note": "Risk score is not in the keyword table: the leaf reads a missing fact and is always false. Do NOT 422."
+    },
+    {
+      "source": "illustrative: confirmed fraud payee",
+      "text": "Decline it as mule activity, and don't check any further rules, if the bank's analysts have confirmed the payee as a fraudster, that is, whether the payee is a confirmed fraudster equals true.",
+      "compiled": {
+        "id": "R-CF-01",
+        "when": {
+          "fact": "counterparty.confirmed_fraud",
+          "op": "eq",
+          "value": true
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "MULE_ACTIVITY",
+          "freeze": false
+        },
+        "stop": true
+      }
+    }
+  ]
+}
