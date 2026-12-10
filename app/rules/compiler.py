@@ -1,11 +1,13 @@
 """Ruleset compiler: English text -> compiled rules.
 
 Chain per rule text:  cache (memory + rule_cache.json)  ->  LLM (Gemini pool, OmniRoute fallback)
-                      -> validate -> one retry with the error fed back -> never-match fallback.
+                      -> validate -> one retry with the error fed back.
 
 422 COMPILATION_FAILED is never the expected answer (Problem Statement §5.1), so a rule
-that cannot be compiled inside the time budget becomes a rule that never matches and the
-ruleset is still ACKed. The rest of the ruleset stays exact.
+that cannot be compiled inside the time budget becomes a never-match PLACEHOLDER and the
+ruleset is still ACKed. The compile keeps going in the background; when it succeeds the
+placeholder is filled in place, so every later event of the night gets the real rule.
+With config.HARD_CAP the ruleset is answered at the deadline no matter what the LLM is doing.
 """
 import asyncio
 import json
@@ -40,6 +42,7 @@ class CompiledRule:
     reason: str
     freeze: bool
     stop: bool
+    placeholder: bool = True         # never-match until compiled (see _apply)
 
 
 @dataclass
@@ -62,20 +65,43 @@ _cache: dict[str, dict] = {}
 
 
 def _load_cache() -> None:
+    """A missing, truncated or hand-broken cache file must never stop the service from starting."""
     path = config.RULE_CACHE_PATH
-    if path and os.path.exists(path):
+    if not (path and os.path.exists(path)):
+        return
+    try:
         with open(path, encoding="utf-8") as fh:
-            _cache.update(json.load(fh))
-        log.info("loaded %d cached rule compilations", len(_cache))
+            data = json.load(fh)
+        if not isinstance(data, dict):
+            raise ValueError("cache is not a JSON object")
+    except Exception as e:  # noqa: BLE001
+        log.error("rule cache %s unreadable (%s); starting with an empty cache", path, e)
+        return
+    good = {t: c for t, c in data.items() if isinstance(t, str) and not validate_compiled(c)}
+    _cache.update(good)
+    log.info("loaded %d cached rule compilations (%d invalid skipped)", len(good), len(data) - len(good))
 
 
 def _save_cache() -> None:
-    if config.RULE_CACHE_PATH:
-        with open(config.RULE_CACHE_PATH, "w", encoding="utf-8") as fh:
+    """Atomic: write a temp file next to the cache, then rename over it. A crash mid-write
+    leaves the old file intact. A failed write is logged, never raised."""
+    path = config.RULE_CACHE_PATH
+    if not path:
+        return
+    tmp = f"{path}.{os.getpid()}.tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as fh:
             json.dump(_cache, fh, ensure_ascii=False, indent=1)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, path)
+    except Exception as e:  # noqa: BLE001
+        log.error("could not save rule cache: %s", e)
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
 
-
-_load_cache()
 
 
 # --- validation of the model's output -------------------------------------------------
@@ -156,25 +182,89 @@ async def compile_text(llm: LLMRouter, text: str, deadline: float) -> dict:
     return obj
 
 
-async def _compile_or_never(llm: LLMRouter, rule: dict, deadline: float) -> dict:
+PLACEHOLDER = {"when": NEVER, "then": {"decision": "APPROVE", "reason": "NONE", "freeze": False}, "stop": False}
+
+
+async def _try_compile(llm: LLMRouter, text: str, deadline: float) -> dict | None:
+    """Compiled rule, or None on any failure. Never raises."""
     try:
-        return await compile_text(llm, rule["text"], deadline)
+        return await compile_text(llm, text, deadline)
     except Exception as e:  # noqa: BLE001
-        log.error("rule %s could not be compiled, it will never match: %s", rule["id"], e)
-        return {"when": NEVER, "then": {"decision": "APPROVE", "reason": "NONE", "freeze": False}, "stop": False}
+        log.warning("compile failed (%s): %.80s", e, text)
+        return None
+
+
+def _apply(rule: "CompiledRule", c: dict) -> None:
+    """Fill a rule in place. No await in here, so an event never sees a half-swapped rule."""
+    rule.when = c["when"]
+    rule.decision = c["then"]["decision"]
+    rule.reason = c["then"]["reason"]
+    rule.freeze = bool(c["then"].get("freeze", False))
+    rule.stop = c["stop"]
+    rule.placeholder = False
+
+
+# --- background recompile: one task per text, shared by every placeholder waiting on it ---
+_background: dict[str, asyncio.Task] = {}
+
+
+async def _recompile(llm: LLMRouter, text: str, first: asyncio.Task | None) -> dict | None:
+    """Wait for the still-running foreground attempt, then retry until BACKGROUND_COMPILE_S."""
+    if first is not None:
+        c = await first
+        if c is not None:
+            return c
+    give_up = time.monotonic() + config.BACKGROUND_COMPILE_S
+    attempt = 0
+    while time.monotonic() < give_up:
+        attempt += 1
+        c = await _try_compile(llm, text, min(give_up, time.monotonic() + config.LLM_TOTAL_BUDGET_S))
+        if c is not None:
+            log.info("background compile succeeded after %d attempt(s): %.80s", attempt, text)
+            return c
+        await asyncio.sleep(config.BACKGROUND_RETRY_PAUSE_S)
+    log.error("background compile gave up after %.0f s; rule stays never-match: %.80s",
+              config.BACKGROUND_COMPILE_S, text)
+    return None
+
+
+def _compile_later(llm: LLMRouter, rule: "CompiledRule", text: str, first: asyncio.Task | None) -> None:
+    task = _background.get(text)
+    if task is None or (task.done() and (task.cancelled() or task.result() is None)):  # none, or gave up
+        task = asyncio.create_task(_recompile(llm, text, first))
+        _background[text] = task
+
+    def done(t: asyncio.Task) -> None:
+        if t.cancelled() or t.result() is None:
+            return
+        _apply(rule, t.result())
+        log.info("rule %s swapped in from background compile", rule.id)
+
+    task.add_done_callback(done)        # also runs (soon) if the task is already done
 
 
 async def compile_ruleset(llm: LLMRouter, ruleset: dict, deadline: float | None = None) -> CompiledRuleset:
     deadline = deadline or (time.monotonic() + config.COMPILE_BUDGET_S)
     enabled = [r for r in ruleset["rules"] if r["enabled"]]          # disabled: skipped completely
-    compiled = await asyncio.gather(*(_compile_or_never(llm, r, deadline) for r in enabled))
-    rules = [
-        CompiledRule(
-            id=r["id"], priority=r["priority"], when=c["when"],
-            decision=c["then"]["decision"], reason=c["then"]["reason"],
-            freeze=bool(c["then"].get("freeze", False)), stop=c["stop"],
-        )
-        for r, c in zip(enabled, compiled)
-    ]
+    tasks = [asyncio.ensure_future(_try_compile(llm, r["text"], deadline)) for r in enabled]
+    if tasks:
+        if config.HARD_CAP:      # answer at the deadline; unfinished tasks are NOT cancelled
+            await asyncio.wait(tasks, timeout=max(0.0, deadline - time.monotonic()))
+        else:
+            await asyncio.wait(tasks)
+    rules = []
+    for r, t in zip(enabled, tasks):
+        c = t.result() if t.done() else None
+        rule = CompiledRule(id=r["id"], priority=r["priority"], when=NEVER, decision="APPROVE",
+                            reason="NONE", freeze=False, stop=False)
+        if c is not None:
+            _apply(rule, c)
+        else:
+            log.error("rule %s not compiled in time: never-match until the background compile lands", r["id"])
+            _compile_later(llm, rule, r["text"], None if t.done() else t)
+        rules.append(rule)
     rules.sort(key=lambda r: (r.priority, r.id))   # Python str order == codepoint order
     return CompiledRuleset(ruleset.get("version", ""), ruleset["default"], rules)
+
+
+_load_cache()

@@ -100,7 +100,8 @@ async def run_scenario(client, sc, latencies) -> tuple[list[Check], float]:
 
 
 def setup_offline(scenarios):
-    os.environ.update(RULE_CACHE_PATH="", GEMINI_API_KEYS="", OMNIROUTE_BASE_URL="", OMNIROUTE_MODEL="")
+    os.environ.update(RULE_CACHE_PATH="", GEMINI_API_KEYS="", OMNIROUTE_BASE_URL="", OMNIROUTE_MODEL="",
+                      HARD_CAP="true", BACKGROUND_COMPILE_S="2")
     import httpx
     from app import main
     from app.llm.router import LLMRouter
@@ -225,16 +226,21 @@ async def main_async(args):
             results.append((sc, checks, secs))
     wall = time.perf_counter() - t0
 
+    res_rows, res_ok = [], True
+    if not args.url:
+        from tests.resilience import run_resilience
+        res_rows, res_ok = await run_resilience()
+
     llm_rows = None
     if args.llm:
         from tests.llm_compile_cases import run_llm_suite
         llm_rows = await run_llm_suite()
-    md = report(mode, results, latencies, wall, llm_rows)
+    md = report(mode, results, latencies, wall, (res_rows + (llm_rows or [])) or None)
     path = ROOT / "tests" / "TEST_RESULTS.md"
     path.write_text(md, encoding="utf-8")
     print(f"\nreport: {path}")
     strict_fail = any(not c.ok for _, cs, _ in results for c in cs if not c.assumed)
-    return 1 if strict_fail else 0
+    return 1 if strict_fail or not res_ok else 0
 
 
 if __name__ == "__main__":

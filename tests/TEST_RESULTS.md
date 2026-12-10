@@ -1,6 +1,6 @@
 # Night Watch: Test Results
 
-- **Run:** 2026-12-10 19:53:36 · mode `offline in-process (compiled rules injected)` · 1.8 s wall time
+- **Run:** 2026-12-10 20:09:50 · mode `offline in-process (compiled rules injected)` · 1.8 s wall time
 - **Scenarios:** 12/12 fully passing
 - **Checks (spec-derived):** 887/887 passed (100.0%)
 - **Checks resting on an open assumption** (multi-rule combine policy): 5/5 agree with `RULE_COMBINE=severity`
@@ -35,9 +35,9 @@ Every graded field of every response counts as one check, the same way the grade
 | F1 Feature windows & keys | 36 facts on two probe events, 1 s apart, straddling window edges. | 11 | 132/132 | PASS | 0.01 s |
 | H1 Holds, verdicts & freeze | Capacity per Dhaka hour, FRAUD release, LEGIT INTERNAL capture, confirmed payee, freeze, money-in to frozen. | 18 | 107/107 | PASS | 0.01 s |
 | O1 Out-of-order & idempotency | Reverse-order wave, 2-slot gap given up after 1500 ms, stale late copies, duplicates after a rule change. | 15 | 80/80 | PASS | 1.61 s |
-| O2 RULES_UPDATE out of order | RULES_UPDATE (seq 3) arrives before the TRANSFER (seq 2) it follows; seq 2 must use the old rules. | 6 | 33/33 | PASS | 0.05 s |
+| O2 RULES_UPDATE out of order | RULES_UPDATE (seq 3) arrives before the TRANSFER (seq 2) it follows; seq 2 must use the old rules. | 6 | 33/33 | PASS | 0.06 s |
 | V1 Validation | Every 400 code, 400s keep the seq free, SESSION_START duplicates. | 33 | 87/87 | PASS | 0.02 s |
-| C1 30-request burst | 30 BILL_PAY of 100 on a 1000 balance, shuffled, no stagger: exactly 10 approved, never overdrawn. | 32 | 190/190 | PASS | 0.02 s |
+| C1 30-request burst | 30 BILL_PAY of 100 on a 1000 balance, shuffled, no stagger: exactly 10 approved, never overdrawn. | 32 | 190/190 | PASS | 0.01 s |
 | I1 Isolation | Two concurrent nights share account/customer ids; features and balances must not leak. | 10 | 61/61 | PASS | 0.04 s |
 | X1 Uncompilable rule | Offline: no LLM, uncached text. The service must still ACK in time (422 is never the expected answer). | 2 | 12/12 | PASS | 0.00 s |
 
@@ -45,7 +45,7 @@ Every graded field of every response counts as one check, the same way the grade
 
 | requests | min | median | p95 | max | grader limit |
 |---:|---:|---:|---:|---:|---:|
-| 159 | 0.3 ms | 0.6 ms | 14.1 ms | 1502.3 ms | 8000 ms |
+| 159 | 0.3 ms | 0.6 ms | 8.7 ms | 1501.6 ms | 8000 ms |
 
 The maximum comes from the gap-timeout test, which waits 1500 ms by design.
 
@@ -65,30 +65,17 @@ The documents don't say how several matched non-stop rules combine. These checks
 | E1 Rule engine order | 4 | `balance_after` | `97500` | `97500` | yes |
 | E1 Rule engine order | 6 | `balance_after` | `97400` | `97400` | yes |
 
-## Live LLM compile suite
+## Compile resilience (fake LLM)
 
-Model `gemini-2.5-flash`, with 4 Gemini key(s) and OmniRoute off. Each case runs the service's own compile path, with `COMPILE_BUDGET_S=6.0` and `LLM_ATTEMPT_TIMEOUT_S=3.0`. The cases run 4 at a time, the way a SESSION_START compiles its rules.
+These cases check the hard cap (`HARD_CAP`), the background recompile with hot swap, and the crash-safe rule cache. The fake LLM ignores its deadline, which is what a DNS stall does.
 
-| # | Case | Result | Time | Detail |
-|---:|---|:---:|---:|---|
-| 1 | Night 0 R-2 / R-ATO-02 (outcome first) | PASS | 2.68 s |  |
-| 2 | Night 0 R-2 / R-ATO-03 | PASS | 2.27 s |  |
-| 3 | distinct senders, this one included | PASS | 2.29 s |  |
-| 4 | plain-word enums | PASS | 2.27 s |  |
-| 5 | contains_any with Bangla | PASS | 5.86 s |  |
-| 6 | not over a both-group | PASS | 2.91 s |  |
-| 7 | gt + none of (one element) | PASS | 2.81 s |  |
-| 8 | small card payments + freeze | PASS | 2.49 s |  |
-| 9 | dormant | PASS | 1.58 s |  |
-| 10 | type trap: the number 1 | PASS | 3.54 s |  |
-| 11 | type trap: the string | PASS | 4.95 s |  |
-| 12 | is missing or null | ERROR | 6.17 s | LLMUnavailable: gemini: key#3: ReadTimeout: ; key#1: ReadTimeout:  |
-| 13 | undefined fact | PASS | 2.56 s |  |
-| 14 | undefined window (failed logins 15 m) | ERROR | 5.90 s | LLMUnavailable: gemini: key#2: ReadTimeout:  |
-| 15 | look-alike: 60 m count vs sum incl. | PASS | 2.19 s |  |
-| 16 | empty list / empty group | ERROR | 6.48 s | LLMUnavailable: gemini: key#3: ReadTimeout: ; key#2: ReadTimeout:  |
-| 17 | beneficiary minutes + lt | PASS | 2.74 s |  |
-| 18 | negative number + neq | PASS | 1.50 s |  |
-
-**15/18 compiled correctly.** Compile time: median 2.74 s, max 6.48 s (limit: 8 s for the whole request).
+| Test | Result | Time | Detail |
+|---|:---:|---:|---|
+| hard_cap_answers_at_deadline | PASS | 1.80 s | answered in 0.40s (budget 0.4s, LLM 1.5s); swapped in at ~1.5s with 1 LLM call |
+| no_hard_cap_waits | PASS | 0.80 s | HARD_CAP=false waited 0.80s for an LLM that ignores its 0.3s deadline |
+| background_retries_until_success | PASS | 0.45 s | 4 failures, then success: swapped in after 5 LLM calls |
+| shared_background_task | PASS | 1.20 s | two nights waiting on the same text: both swapped in (2 LLM calls) |
+| gives_up_quietly | PASS | 0.61 s | provider down: gave up after BACKGROUND_COMPILE_S, rule stays never-match, no crash (11 calls) |
+| end_to_end_swap | PASS | 1.30 s | SESSION_START ACKed in 0.30s; seq2 → default APPROVE (placeholder), seq3 → DECLINE by R-1 after swap |
+| corrupt_cache_is_survivable | PASS | 0.00 s | truncated file → empty cache, no crash; invalid entry skipped; atomic save leaves no temp files |
 

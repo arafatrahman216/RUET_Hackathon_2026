@@ -31,6 +31,14 @@ OMNIROUTE_MODEL: str = os.getenv("OMNIROUTE_MODEL", "")
 LLM_ATTEMPT_TIMEOUT_S: float = _float("LLM_ATTEMPT_TIMEOUT_S", 3.0)   # one HTTP call
 LLM_TOTAL_BUDGET_S: float = _float("LLM_TOTAL_BUDGET_S", 6.0)         # all keys + fallback
 COMPILE_BUDGET_S: float = _float("COMPILE_BUDGET_S", 6.0)             # whole ruleset, retries included
+# HARD_CAP=true: the ruleset is answered when COMPILE_BUDGET_S runs out, whatever the LLM calls are
+# doing (DNS stalls etc. can otherwise push past the grader's 8 s). Unfinished rules keep compiling
+# in the background. HARD_CAP=false: wait for every compile to finish or fail on its own.
+HARD_CAP: bool = os.getenv("HARD_CAP", "true").strip().lower() in ("1", "true", "yes", "on")
+# A rule that misses the budget is a never-match placeholder until a background compile succeeds,
+# then it is swapped into the live ruleset. Background retries stop after this many seconds.
+BACKGROUND_COMPILE_S: float = _float("BACKGROUND_COMPILE_S", 120.0)
+BACKGROUND_RETRY_PAUSE_S: float = _float("BACKGROUND_RETRY_PAUSE_S", 1.0)
 
 # --- Rules ----------------------------------------------------------------------
 RULE_CACHE_PATH: str = os.getenv("RULE_CACHE_PATH", "rule_cache.json")  # "" disables the disk cache
