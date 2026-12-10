@@ -1,0 +1,404 @@
+{
+ "night": "L1",
+ "desc": "Credits, insufficient funds, exact-balance debit, INTERNAL credits receiver.",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T21:00:00+06:00",
+    "received_at": "2026-12-10T21:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T21:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 10000
+      },
+      {
+       "account_id": "A-2",
+       "customer_id": "C-2",
+       "balance": 500
+      }
+     ],
+     "rules": {
+      "version": "T",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": []
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": ""
+  },
+  {
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 2,
+    "type": "SALARY_CREDIT",
+    "ts": "2026-12-10T21:01:00+06:00",
+    "received_at": "2026-12-10T21:01:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "source": "Acme Ltd"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 15000
+   },
+   "note": "money in: no rules"
+  },
+  {
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 3,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T21:02:00+06:00",
+    "received_at": "2026-12-10T21:02:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 3000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 12000,
+    "facts": {}
+   },
+   "note": "empty ruleset -> default; facts {}"
+  },
+  {
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T21:03:00+06:00",
+    "received_at": "2026-12-10T21:03:00+06:00",
+    "customer": {
+     "id": "C-2",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-2",
+    "amount": 600,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee X-1",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 500
+   },
+   "note": "600 > 500"
+  },
+  {
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 5,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T21:04:00+06:00",
+    "received_at": "2026-12-10T21:04:00+06:00",
+    "customer": {
+     "id": "C-2",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-2",
+    "amount": 500,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee X-1",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {}
+   },
+   "note": "balance == amount is allowed"
+  },
+  {
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 6,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T21:05:00+06:00",
+    "received_at": "2026-12-10T21:05:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 2000,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-2",
+     "bank": "Other Bank",
+     "name": "Payee A-2",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 10000,
+    "facts": {}
+   },
+   "note": "INTERNAL approve"
+  },
+  {
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 7,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T21:06:00+06:00",
+    "received_at": "2026-12-10T21:06:00+06:00",
+    "customer": {
+     "id": "C-2",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-2",
+    "amount": 2000,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {}
+   },
+   "note": "proves A-2 got the INTERNAL credit"
+  },
+  {
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 8,
+    "type": "REMITTANCE_IN",
+    "ts": "2026-12-10T21:07:00+06:00",
+    "received_at": "2026-12-10T21:07:00+06:00",
+    "customer": {
+     "id": "C-2",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-2",
+    "amount": 100,
+    "source_country": "AE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 100
+   },
+   "note": ""
+  },
+  {
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 9,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T21:08:00+06:00",
+    "received_at": "2026-12-10T21:08:00+06:00",
+    "customer": {
+     "id": "C-2",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-2",
+    "amount": 101,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 100
+   },
+   "note": ""
+  },
+  {
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 10,
+    "type": "LOGIN",
+    "ts": "2026-12-10T21:09:00+06:00",
+    "received_at": "2026-12-10T21:09:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": true
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "non-money -> plain ACK"
+  },
+  {
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 11,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T21:10:00+06:00",
+    "received_at": "2026-12-10T21:10:00+06:00"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": ""
+  }
+ ]
+}

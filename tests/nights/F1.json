@@ -1,0 +1,481 @@
+{
+ "night": "F1",
+ "desc": "36 facts on two probe events, 1 s apart, straddling window edges.",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "T-FEAT",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T21:00:00+06:00",
+    "received_at": "2026-12-10T21:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T21:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 1000000
+      },
+      {
+       "account_id": "A-2",
+       "customer_id": "C-2",
+       "balance": 50000
+      }
+     ],
+     "rules": {
+      "version": "T",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "P",
+        "priority": 1,
+        "enabled": true,
+        "text": "PROBE"
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": ""
+  },
+  {
+   "event": {
+    "session_id": "T-FEAT",
+    "seq": 2,
+    "type": "LOGIN",
+    "ts": "2026-12-10T21:30:00+06:00",
+    "received_at": "2026-12-10T21:30:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": ""
+  },
+  {
+   "event": {
+    "session_id": "T-FEAT",
+    "seq": 3,
+    "type": "LOGIN",
+    "ts": "2026-12-10T21:40:00+06:00",
+    "received_at": "2026-12-10T21:40:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "device_id": "D-2",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": ""
+  },
+  {
+   "event": {
+    "session_id": "T-FEAT",
+    "seq": 4,
+    "type": "SIM_SWAP",
+    "ts": "2026-12-10T21:45:00+06:00",
+    "received_at": "2026-12-10T21:45:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": ""
+  },
+  {
+   "event": {
+    "session_id": "T-FEAT",
+    "seq": 5,
+    "type": "LOGIN",
+    "ts": "2026-12-10T21:50:00+06:00",
+    "received_at": "2026-12-10T21:50:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": true
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": ""
+  },
+  {
+   "event": {
+    "session_id": "T-FEAT",
+    "seq": 6,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee X-1",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 999000
+   },
+   "note": ""
+  },
+  {
+   "event": {
+    "session_id": "T-FEAT",
+    "seq": 7,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 2000,
+    "agent_id": "AG-1",
+    "geo": "Rajshahi",
+    "memo": "Cash নগদ"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 997000
+   },
+   "note": ""
+  },
+  {
+   "event": {
+    "session_id": "T-FEAT",
+    "seq": 8,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:08:00+06:00",
+    "received_at": "2026-12-10T22:08:00+06:00",
+    "customer": {
+     "id": "C-2",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-2",
+    "amount": 500,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee X-1",
+     "first_seen": "2026-11-30"
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49500
+   },
+   "note": ""
+  },
+  {
+   "event": {
+    "session_id": "T-FEAT",
+    "seq": 9,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "received_at": "2026-12-10T22:10:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 3000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee X-1",
+     "first_seen": null
+    },
+    "memo": null
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 994000,
+    "facts": {
+     "f.out_count_10m": 2,
+     "f.out_cnt_60m": 2,
+     "f.out_sum_15m": 3000,
+     "f.out_sum_30m_inc": 6000,
+     "f.tr_max_60m": 1000,
+     "f.cash_max_45m": 2000,
+     "f.cashouts_10m": 1,
+     "f.cash_count_60m": 1,
+     "f.out_new_sum_90m": 1000,
+     "f.mins_since_out": 5,
+     "f.agents_90m": 1,
+     "f.senders_15m": 2,
+     "f.payers_60m": 2,
+     "f.dev_people_60m": 2,
+     "f.dev_big_60m": 0,
+     "f.dev_fail_30m": 0,
+     "f.failed_logins_30m": 1,
+     "f.failed_logins_45m": 2,
+     "f.devices_60m": 2,
+     "f.mins_since_sim_swap": 25,
+     "f.mins_since_fail": 30,
+     "f.mins_since_login": 20,
+     "f.mins_since_reset": null,
+     "f.last_memo": null,
+     "f.last_out_memo": "Cash নগদ",
+     "f.cust_amt_60m": 1000,
+     "account.balance": 997000,
+     "txn.hour": 22,
+     "txn.geo_is_home": false,
+     "txn.amount_pct_of_monthly_avg": 10,
+     "counterparty.is_new": true,
+     "counterparty.first_seen_days": null,
+     "counterparty.confirmed_fraud": false,
+     "counterparty.mins_since_beneficiary_add": null,
+     "f.card_max_120m": null,
+     "f.small_card_10m": null
+    }
+   },
+   "note": ""
+  },
+  {
+   "event": {
+    "session_id": "T-FEAT",
+    "seq": 10,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:10:01+06:00",
+    "received_at": "2026-12-10T22:10:01+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-3",
+    "geo": "Rajshahi",
+    "counterparty": {
+     "account_id": "X-9",
+     "bank": "Other Bank",
+     "name": "Payee X-9",
+     "first_seen": "2026-12-01"
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 993900,
+    "facts": {
+     "f.out_count_10m": 2,
+     "f.out_cnt_60m": 3,
+     "f.out_sum_15m": 6000,
+     "f.out_sum_30m_inc": 6100,
+     "f.tr_max_60m": 3000,
+     "f.cash_max_45m": 2000,
+     "f.cashouts_10m": 1,
+     "f.cash_count_60m": 1,
+     "f.out_new_sum_90m": 4000,
+     "f.mins_since_out": 0,
+     "f.agents_90m": 1,
+     "f.senders_15m": 1,
+     "f.payers_60m": 0,
+     "f.dev_people_60m": 0,
+     "f.dev_big_60m": 0,
+     "f.dev_fail_30m": 0,
+     "f.failed_logins_30m": 0,
+     "f.failed_logins_45m": 2,
+     "f.devices_60m": 2,
+     "f.mins_since_sim_swap": 25,
+     "f.mins_since_fail": 30,
+     "f.mins_since_login": 20,
+     "f.mins_since_reset": null,
+     "f.last_memo": null,
+     "f.last_out_memo": null,
+     "f.cust_amt_60m": 4000,
+     "account.balance": 994000,
+     "txn.hour": 22,
+     "txn.geo_is_home": true,
+     "txn.amount_pct_of_monthly_avg": 0,
+     "counterparty.is_new": false,
+     "counterparty.first_seen_days": 9,
+     "counterparty.confirmed_fraud": false,
+     "counterparty.mins_since_beneficiary_add": null,
+     "f.card_max_120m": null,
+     "f.small_card_10m": null
+    }
+   },
+   "note": ""
+  },
+  {
+   "event": {
+    "session_id": "T-FEAT",
+    "seq": 11,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T22:11:00+06:00",
+    "received_at": "2026-12-10T22:11:00+06:00"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": ""
+  }
+ ]
+}

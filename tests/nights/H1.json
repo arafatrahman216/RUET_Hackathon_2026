@@ -1,0 +1,655 @@
+{
+ "night": "H1",
+ "desc": "Capacity per Dhaka hour, FRAUD release, LEGIT INTERNAL capture, confirmed payee, freeze, money-in to frozen.",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "T-HOLDS",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T21:00:00+06:00",
+    "received_at": "2026-12-10T21:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T21:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 2,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 100000
+      },
+      {
+       "account_id": "A-2",
+       "customer_id": "C-2",
+       "balance": 10000
+      },
+      {
+       "account_id": "A-3",
+       "customer_id": "C-3",
+       "balance": 20000
+      }
+     ],
+     "rules": {
+      "version": "T",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-FRAUD",
+        "priority": 1,
+        "enabled": true,
+        "text": "If the bank's analysts have confirmed this payee as a fraudster (true), decline it as mule activity, freeze the account, and don't check any further rules."
+       },
+       {
+        "id": "R-HOLD",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the amount is 1000 Taka or more, hold it for the analysts as a social engineering scam and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": ""
+  },
+  {
+   "event": {
+    "session_id": "T-HOLDS",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T21:05:00+06:00",
+    "received_at": "2026-12-10T21:05:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-7",
+     "bank": "Other Bank",
+     "name": "Payee X-7",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-HOLD"
+    ],
+    "actions": [],
+    "balance_after": 95000,
+    "facts": {
+     "counterparty.confirmed_fraud": false
+    }
+   },
+   "note": "hold 1/2 in hour 21"
+  },
+  {
+   "event": {
+    "session_id": "T-HOLDS",
+    "seq": 3,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T21:10:00+06:00",
+    "received_at": "2026-12-10T21:10:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 2000,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-2",
+     "bank": "Other Bank",
+     "name": "Payee A-2",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-HOLD"
+    ],
+    "actions": [],
+    "balance_after": 93000,
+    "facts": {
+     "counterparty.confirmed_fraud": false
+    }
+   },
+   "note": "hold 2/2; A-2 not credited yet"
+  },
+  {
+   "event": {
+    "session_id": "T-HOLDS",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T21:15:00+06:00",
+    "received_at": "2026-12-10T21:15:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 3000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-8",
+     "bank": "Other Bank",
+     "name": "Payee X-8",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-HOLD"
+    ],
+    "actions": [],
+    "balance_after": 90000,
+    "facts": {
+     "counterparty.confirmed_fraud": false
+    }
+   },
+   "note": "capacity used up -> APPROVE, matched_rules kept"
+  },
+  {
+   "event": {
+    "session_id": "T-HOLDS",
+    "seq": 5,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T21:20:00+06:00",
+    "received_at": "2026-12-10T21:20:00+06:00",
+    "ref_seq": 2,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "release 5000 to A-1; X-7 confirmed"
+  },
+  {
+   "event": {
+    "session_id": "T-HOLDS",
+    "seq": 6,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T21:21:00+06:00",
+    "received_at": "2026-12-10T21:21:00+06:00",
+    "ref_seq": 3,
+    "verdict": "LEGIT"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "capture + credit A-2 with 2000"
+  },
+  {
+   "event": {
+    "session_id": "T-HOLDS",
+    "seq": 7,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T21:22:00+06:00",
+    "received_at": "2026-12-10T21:22:00+06:00",
+    "ref_seq": 4,
+    "verdict": "LEGIT"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "seq4 was not a HOLD: no effect"
+  },
+  {
+   "event": {
+    "session_id": "T-HOLDS",
+    "seq": 8,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T21:23:00+06:00",
+    "received_at": "2026-12-10T21:23:00+06:00",
+    "ref_seq": 2,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "repeat: no effect"
+  },
+  {
+   "event": {
+    "session_id": "T-HOLDS",
+    "seq": 9,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T21:25:00+06:00",
+    "received_at": "2026-12-10T21:25:00+06:00",
+    "customer": {
+     "id": "C-2",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-2",
+    "amount": 12000,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-HOLD"
+    ],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {
+     "counterparty.confirmed_fraud": null
+    }
+   },
+   "note": "A-2 = 10000 + 2000 exactly; capacity not returned by verdicts; confirmed_fraud missing on cash-out"
+  },
+  {
+   "event": {
+    "session_id": "T-HOLDS",
+    "seq": 10,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T21:30:00+06:00",
+    "received_at": "2026-12-10T21:30:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 500,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-7",
+     "bank": "Other Bank",
+     "name": "Payee X-7",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-FRAUD"
+    ],
+    "actions": [
+     {
+      "type": "FREEZE",
+      "account_id": "A-1"
+     }
+    ],
+    "balance_after": 95000,
+    "facts": {
+     "counterparty.confirmed_fraud": true
+    }
+   },
+   "note": "payee confirmed -> DECLINE + FREEZE"
+  },
+  {
+   "event": {
+    "session_id": "T-HOLDS",
+    "seq": 11,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T21:31:00+06:00",
+    "received_at": "2026-12-10T21:31:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 100,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 95000
+   },
+   "note": ""
+  },
+  {
+   "event": {
+    "session_id": "T-HOLDS",
+    "seq": 12,
+    "type": "SALARY_CREDIT",
+    "ts": "2026-12-10T21:32:00+06:00",
+    "received_at": "2026-12-10T21:32:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 1000,
+    "source": "Acme Ltd"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 96000
+   },
+   "note": "money in still credited to frozen account"
+  },
+  {
+   "event": {
+    "session_id": "T-HOLDS",
+    "seq": 13,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T21:33:00+06:00",
+    "received_at": "2026-12-10T21:33:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 50,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-13",
+     "bank": "Other Bank",
+     "name": "Payee X-13",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 96000
+   },
+   "note": ""
+  },
+  {
+   "event": {
+    "session_id": "T-HOLDS",
+    "seq": 14,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T21:34:00+06:00",
+    "received_at": "2026-12-10T21:34:00+06:00",
+    "ref_seq": 99,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "ref in the future: no effect"
+  },
+  {
+   "event": {
+    "session_id": "T-HOLDS",
+    "seq": 15,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-3",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-3",
+    "amount": 1500,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-5",
+     "bank": "Other Bank",
+     "name": "Payee X-5",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-HOLD"
+    ],
+    "actions": [],
+    "balance_after": 18500,
+    "facts": {
+     "counterparty.confirmed_fraud": false
+    }
+   },
+   "note": "new Dhaka hour 22: capacity fresh"
+  },
+  {
+   "event": {
+    "session_id": "T-HOLDS",
+    "seq": 16,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:02:00+06:00",
+    "received_at": "2026-12-10T22:02:00+06:00",
+    "ref_seq": 13,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "FRAUD on a declined transfer still confirms X-13"
+  },
+  {
+   "event": {
+    "session_id": "T-HOLDS",
+    "seq": 17,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:03:00+06:00",
+    "received_at": "2026-12-10T22:03:00+06:00",
+    "customer": {
+     "id": "C-3",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-3",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-13",
+     "bank": "Other Bank",
+     "name": "Payee X-13",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-FRAUD"
+    ],
+    "actions": [
+     {
+      "type": "FREEZE",
+      "account_id": "A-3"
+     }
+    ],
+    "balance_after": 18500,
+    "facts": {
+     "counterparty.confirmed_fraud": true
+    }
+   },
+   "note": ""
+  },
+  {
+   "event": {
+    "session_id": "T-HOLDS",
+    "seq": 18,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T22:04:00+06:00",
+    "received_at": "2026-12-10T22:04:00+06:00"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": ""
+  }
+ ]
+}

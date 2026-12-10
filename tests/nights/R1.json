@@ -1,0 +1,500 @@
+{
+ "night": "R1",
+ "desc": "32 single-leaf/nested conditions on one TRANSFER: missing facts, strict types, empty lists, NFC, undefined facts.",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "T-TRAPS",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T21:00:00+06:00",
+    "received_at": "2026-12-10T21:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T21:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 100000
+      }
+     ],
+     "rules": {
+      "version": "T",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "T01",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T01"
+       },
+       {
+        "id": "T02",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T02"
+       },
+       {
+        "id": "T03",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T03"
+       },
+       {
+        "id": "T04",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T04"
+       },
+       {
+        "id": "T05",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T05"
+       },
+       {
+        "id": "T06",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T06"
+       },
+       {
+        "id": "T07",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T07"
+       },
+       {
+        "id": "T08",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T08"
+       },
+       {
+        "id": "T09",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T09"
+       },
+       {
+        "id": "T10",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T10"
+       },
+       {
+        "id": "T11",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T11"
+       },
+       {
+        "id": "T12",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T12"
+       },
+       {
+        "id": "T13",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T13"
+       },
+       {
+        "id": "T14",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T14"
+       },
+       {
+        "id": "T15",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T15"
+       },
+       {
+        "id": "T16",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T16"
+       },
+       {
+        "id": "T17",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T17"
+       },
+       {
+        "id": "T18",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T18"
+       },
+       {
+        "id": "T19",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T19"
+       },
+       {
+        "id": "T20",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T20"
+       },
+       {
+        "id": "T21",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T21"
+       },
+       {
+        "id": "T22",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T22"
+       },
+       {
+        "id": "T23",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T23"
+       },
+       {
+        "id": "T24",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T24"
+       },
+       {
+        "id": "T25",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T25"
+       },
+       {
+        "id": "T26",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T26"
+       },
+       {
+        "id": "T27",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T27"
+       },
+       {
+        "id": "T28",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T28"
+       },
+       {
+        "id": "T29",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T29"
+       },
+       {
+        "id": "T30",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T30"
+       },
+       {
+        "id": "T31",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T31"
+       },
+       {
+        "id": "T32",
+        "priority": 10,
+        "enabled": true,
+        "text": "TRAP T32"
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": ""
+  },
+  {
+   "event": {
+    "session_id": "T-TRAPS",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 7000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee X-1",
+     "first_seen": null
+    },
+    "memo": "Invest BONUS now café"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "T02",
+     "T04",
+     "T06",
+     "T08",
+     "T09",
+     "T12",
+     "T13",
+     "T15",
+     "T17",
+     "T20",
+     "T21",
+     "T23",
+     "T25",
+     "T26",
+     "T27",
+     "T29",
+     "T31",
+     "T32"
+    ],
+    "actions": [],
+    "balance_after": 93000,
+    "facts": {
+     "counterparty.is_new": true,
+     "f.mins_since_sim_swap": null,
+     "txn.amount_pct_of_monthly_avg": 23
+    }
+   },
+   "note": "matched_rules lists exactly the true conditions in id order"
+  },
+  {
+   "event": {
+    "session_id": "T-TRAPS",
+    "seq": 3,
+    "type": "RULES_UPDATE",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "rules": {
+     "version": "T",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-X",
+       "priority": 1,
+       "enabled": false,
+       "text": "If the account has already sent 1 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, decline it as an account takeover, freeze the account, and don't check any further rules."
+      },
+      {
+       "id": "R-Y",
+       "priority": 2,
+       "enabled": true,
+       "text": "If the payment was made from the customer's usual city or district (true), hold it for the analysts as a social engineering scam and keep checking the rest."
+      }
+     ]
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": ""
+  },
+  {
+   "event": {
+    "session_id": "T-TRAPS",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:02:00+06:00",
+    "received_at": "2026-12-10T22:02:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee X-1",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 92000,
+    "facts": {
+     "txn.geo_is_home": false
+    }
+   },
+   "note": "disabled R-X's feature not echoed; Dhaka != Rajshahi"
+  },
+  {
+   "event": {
+    "session_id": "T-TRAPS",
+    "seq": 5,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:03:00+06:00",
+    "received_at": "2026-12-10T22:03:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 500,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 91500,
+    "facts": {
+     "txn.geo_is_home": null
+    }
+   },
+   "note": "CARD_TXN has no geo -> geo_is_home missing -> null"
+  },
+  {
+   "event": {
+    "session_id": "T-TRAPS",
+    "seq": 6,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:04:00+06:00",
+    "received_at": "2026-12-10T22:04:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 500,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Rajshahi",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee X-1",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-Y"
+    ],
+    "actions": [],
+    "balance_after": 91000,
+    "facts": {
+     "txn.geo_is_home": true
+    }
+   },
+   "note": "home geo -> R-Y matches"
+  },
+  {
+   "event": {
+    "session_id": "T-TRAPS",
+    "seq": 7,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "received_at": "2026-12-10T22:05:00+06:00"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": ""
+  }
+ ]
+}
