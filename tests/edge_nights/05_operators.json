@@ -1,0 +1,501 @@
+{
+ "night": "T-OPERATORS",
+ "description": "Operator semantics: missing facts, not over a missing leaf, strict types, empty all/any, not_in [], contains_any with case / Bangla / NFC / empty string, 64-bit numbers. All rules APPROVE so matched_rules shows exactly what matched.",
+ "waves": [],
+ "compiled": {
+  "[T-OPERATORS R-1 O01] APPROVE NONE freeze=False stop=False": {
+   "when": {
+    "not": {
+     "fact": "event.memo",
+     "op": "neq",
+     "value": "x"
+    }
+   },
+   "then": {
+    "decision": "APPROVE",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "[T-OPERATORS R-1 O02] APPROVE NONE freeze=False stop=False": {
+   "when": {
+    "fact": "event.memo",
+    "op": "is_missing",
+    "value": null
+   },
+   "then": {
+    "decision": "APPROVE",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "[T-OPERATORS R-1 O03] APPROVE NONE freeze=False stop=False": {
+   "when": {
+    "fact": "counterparty.is_new",
+    "op": "eq",
+    "value": 1
+   },
+   "then": {
+    "decision": "APPROVE",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "[T-OPERATORS R-1 O04] APPROVE NONE freeze=False stop=False": {
+   "when": {
+    "fact": "event.memo",
+    "op": "contains_any",
+    "value": [
+     "ক্যাশ",
+     "CASH"
+    ]
+   },
+   "then": {
+    "decision": "APPROVE",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "[T-OPERATORS R-1 O05] APPROVE NONE freeze=False stop=False": {
+   "when": {
+    "all": []
+   },
+   "then": {
+    "decision": "APPROVE",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "[T-OPERATORS R-1 O06] APPROVE NONE freeze=False stop=False": {
+   "when": {
+    "any": []
+   },
+   "then": {
+    "decision": "APPROVE",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "[T-OPERATORS R-1 O07] APPROVE NONE freeze=False stop=False": {
+   "when": {
+    "fact": "event.rail",
+    "op": "not_in",
+    "value": []
+   },
+   "then": {
+    "decision": "APPROVE",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "[T-OPERATORS R-1 O08] APPROVE NONE freeze=False stop=False": {
+   "when": {
+    "fact": "event.amount",
+    "op": "lt",
+    "value": 9007199254740993
+   },
+   "then": {
+    "decision": "APPROVE",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "[T-OPERATORS R-1 O09] APPROVE NONE freeze=False stop=False": {
+   "when": {
+    "fact": "event.memo",
+    "op": "contains_any",
+    "value": [
+     ""
+    ]
+   },
+   "then": {
+    "decision": "APPROVE",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "[T-OPERATORS R-1 O10] APPROVE NONE freeze=False stop=False": {
+   "when": {
+    "fact": "event.amount",
+    "op": "in",
+    "value": [
+     "100"
+    ]
+   },
+   "then": {
+    "decision": "APPROVE",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "[T-OPERATORS R-1 O11] APPROVE NONE freeze=False stop=False": {
+   "when": {
+    "fact": "txn.geo_is_home",
+    "op": "neq",
+    "value": true
+   },
+   "then": {
+    "decision": "APPROVE",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "[T-OPERATORS R-1 O12] APPROVE NONE freeze=False stop=False": {
+   "when": {
+    "fact": "event.memo",
+    "op": "contains_any",
+    "value": [
+     "CAFÉ"
+    ]
+   },
+   "then": {
+    "decision": "APPROVE",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-OPERATORS",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 100,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 100000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "O01",
+        "priority": 1,
+        "enabled": true,
+        "text": "[T-OPERATORS R-1 O01] APPROVE NONE freeze=False stop=False"
+       },
+       {
+        "id": "O02",
+        "priority": 2,
+        "enabled": true,
+        "text": "[T-OPERATORS R-1 O02] APPROVE NONE freeze=False stop=False"
+       },
+       {
+        "id": "O03",
+        "priority": 3,
+        "enabled": true,
+        "text": "[T-OPERATORS R-1 O03] APPROVE NONE freeze=False stop=False"
+       },
+       {
+        "id": "O04",
+        "priority": 4,
+        "enabled": true,
+        "text": "[T-OPERATORS R-1 O04] APPROVE NONE freeze=False stop=False"
+       },
+       {
+        "id": "O05",
+        "priority": 5,
+        "enabled": true,
+        "text": "[T-OPERATORS R-1 O05] APPROVE NONE freeze=False stop=False"
+       },
+       {
+        "id": "O06",
+        "priority": 6,
+        "enabled": true,
+        "text": "[T-OPERATORS R-1 O06] APPROVE NONE freeze=False stop=False"
+       },
+       {
+        "id": "O07",
+        "priority": 7,
+        "enabled": true,
+        "text": "[T-OPERATORS R-1 O07] APPROVE NONE freeze=False stop=False"
+       },
+       {
+        "id": "O08",
+        "priority": 8,
+        "enabled": true,
+        "text": "[T-OPERATORS R-1 O08] APPROVE NONE freeze=False stop=False"
+       },
+       {
+        "id": "O09",
+        "priority": 9,
+        "enabled": true,
+        "text": "[T-OPERATORS R-1 O09] APPROVE NONE freeze=False stop=False"
+       },
+       {
+        "id": "O10",
+        "priority": 10,
+        "enabled": true,
+        "text": "[T-OPERATORS R-1 O10] APPROVE NONE freeze=False stop=False"
+       },
+       {
+        "id": "O11",
+        "priority": 11,
+        "enabled": true,
+        "text": "[T-OPERATORS R-1 O11] APPROVE NONE freeze=False stop=False"
+       },
+       {
+        "id": "O12",
+        "priority": 12,
+        "enabled": true,
+        "text": "[T-OPERATORS R-1 O12] APPROVE NONE freeze=False stop=False"
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-OPERATORS",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "received_at": "2026-12-10T23:00:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Rajshahi",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "O01",
+     "O02",
+     "O05",
+     "O07",
+     "O08"
+    ],
+    "actions": [],
+    "balance_after": 99900,
+    "facts": {
+     "txn.geo_is_home": true,
+     "counterparty.is_new": true
+    }
+   },
+   "note": "memo missing: neq false, not -> true; is_missing true; contains_any false"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-OPERATORS",
+    "seq": 3,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T23:01:00+06:00",
+    "received_at": "2026-12-10T23:01:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 100,
+    "agent_id": "AG-1",
+    "geo": "Dhaka",
+    "memo": "টাকা ক্যাশ"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "O04",
+     "O05",
+     "O08",
+     "O09",
+     "O11"
+    ],
+    "actions": [],
+    "balance_after": 99800,
+    "facts": {
+     "txn.geo_is_home": false,
+     "counterparty.is_new": null
+    }
+   },
+   "note": "no rail on MFS: not_in [] is false on a missing fact"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-OPERATORS",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:02:00+06:00",
+    "received_at": "2026-12-10T23:02:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": "2025-01-01"
+    },
+    "memo": "Send CASH Café"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "O04",
+     "O05",
+     "O07",
+     "O08",
+     "O09",
+     "O11",
+     "O12"
+    ],
+    "actions": [],
+    "balance_after": 99700,
+    "facts": {
+     "txn.geo_is_home": false,
+     "counterparty.is_new": false
+    }
+   },
+   "note": "case-insensitive + NFC: 'Cafe' + combining accent matches 'CAFÉ'"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-OPERATORS",
+    "seq": 5,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T23:03:00+06:00",
+    "received_at": "2026-12-10T23:03:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 100,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "O01",
+     "O02",
+     "O05",
+     "O08"
+    ],
+    "actions": [],
+    "balance_after": 99600,
+    "facts": {
+     "txn.geo_is_home": null,
+     "counterparty.is_new": null
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-OPERATORS",
+    "seq": 6,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:04:00+06:00",
+    "received_at": "2026-12-10T23:04:00+06:00"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

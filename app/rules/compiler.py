@@ -21,6 +21,7 @@ from app.constants import DECISIONS, FRAUD_REASONS
 from app.features import KNOWN_FACTS
 from app.llm.router import LLMRouter
 from app.rules.evaluator import facts_read
+from app.rules.parser import parse_rule
 from app.rules.prompt import SYSTEM_PROMPT
 
 log = logging.getLogger("compiler")
@@ -222,8 +223,10 @@ async def _recompile(llm: LLMRouter, text: str, first: asyncio.Task | None) -> d
         if c is not None:
             log.info("background compile succeeded after %d attempt(s): %.80s", attempt, text)
             return c
-        await asyncio.sleep(config.BACKGROUND_RETRY_PAUSE_S)
-    log.error("background compile gave up after %.0f s; rule stays never-match: %.80s",
+        # back off: 1x, 2x, 4x ... the base pause, capped, so a provider outage or a rate limit is not hammered
+        pause = min(config.BACKGROUND_RETRY_MAX_PAUSE_S, config.BACKGROUND_RETRY_PAUSE_S * 2 ** (attempt - 1))
+        await asyncio.sleep(max(0.0, min(pause, give_up - time.monotonic())))
+    log.error("background compile gave up after %.0f s; rule keeps its fallback (parser result or never-match): %.80s",
               config.BACKGROUND_COMPILE_S, text)
     return None
 
@@ -260,7 +263,14 @@ async def compile_ruleset(llm: LLMRouter, ruleset: dict, deadline: float | None 
         if c is not None:
             _apply(rule, c)
         else:
-            log.error("rule %s not compiled in time: never-match until the background compile lands", r["id"])
+            # Last fallback: the deterministic parser fills the rule now (only if it parses confidently
+            # and validates). The background LLM compile still runs and replaces it when it lands.
+            parsed = parse_rule(r["text"])
+            if parsed is not None and not validate_compiled(parsed):
+                _apply(rule, parsed)
+                log.warning("rule %s compiled by the fallback parser; LLM keeps trying in the background", r["id"])
+            else:
+                log.error("rule %s not compiled in time: never-match until the background compile lands", r["id"])
             _compile_later(llm, rule, r["text"], None if t.done() else t)
         rules.append(rule)
     rules.sort(key=lambda r: (r.priority, r.id))   # Python str order == codepoint order

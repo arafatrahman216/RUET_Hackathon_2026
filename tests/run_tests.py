@@ -100,7 +100,7 @@ async def run_scenario(client, sc, latencies) -> tuple[list[Check], float]:
 
 
 def setup_offline(scenarios):
-    os.environ.update(RULE_CACHE_PATH="", GEMINI_API_KEYS="", OMNIROUTE_BASE_URL="", OMNIROUTE_MODEL="",
+    os.environ.update(RULE_CACHE_PATH="", GEMINI_API_KEYS="", GROQ_API_KEYS="", OMNIROUTE_BASE_URL="", OMNIROUTE_MODEL="",
                       HARD_CAP="true", BACKGROUND_COMPILE_S="2")
     import httpx
     from app import main
@@ -244,6 +244,8 @@ async def main_async(args):
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):          # Windows consoles default to cp1252
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
     ap.add_argument("--url")
     ap.add_argument("--llm", action="store_true")

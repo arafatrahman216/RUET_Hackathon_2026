@@ -1,0 +1,25 @@
+# Render blueprint: one always-on web service. Secrets are set in the Render dashboard (sync: false).
+services:
+  - type: web
+    name: night-watch
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # ONE worker: each night's state lives in memory
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: GEMINI_API_KEYS
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_THINKING
+        value: "off"
+      - key: GROQ_API_KEYS
+        sync: false
+      - key: GROQ_MODELS
+        value: openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.8-27b
+      - key: RULE_COMBINE
+        value: severity

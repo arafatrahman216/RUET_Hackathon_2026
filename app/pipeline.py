@@ -16,9 +16,12 @@ SEVERITY = {"APPROVE": 0, "HOLD": 1, "DECLINE": 2}
 def combine(matched: list[CompiledRule]) -> tuple[str, list[str]]:
     """Final decision and reason_codes from the matched rules (in evaluation order).
 
-    The documents do not define this; config.RULE_COMBINE switches the policy.
-    reason_codes: matched rules' reasons in evaluation order, de-duplicated, NONE dropped
-    when a fraud reason is present.
+    CONFIRMED by the organizers (10 Dec 2026):
+      - the strictest matched decision wins: DECLINE > HOLD > APPROVE (RULE_COMBINE=severity);
+      - reason_codes come ONLY from matched rules whose decision is the winning decision.
+    Not specified, kept as before: evaluation order, de-duplicated, NONE dropped when a
+    fraud reason is present (NONE means "nothing to report").
+    RULE_COMBINE=last|first remain only as switches; severity is the confirmed policy.
     """
     if config.RULE_COMBINE == "last":
         decision = matched[-1].decision
@@ -28,7 +31,7 @@ def combine(matched: list[CompiledRule]) -> tuple[str, list[str]]:
         decision = max((r.decision for r in matched), key=SEVERITY.__getitem__)
     reasons: list[str] = []
     for r in matched:
-        if r.reason not in reasons:
+        if r.decision == decision and r.reason not in reasons:
             reasons.append(r.reason)
     if len(reasons) > 1 and "NONE" in reasons:
         reasons.remove("NONE")

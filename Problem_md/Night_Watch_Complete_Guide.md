@@ -53,7 +53,7 @@ No redeploys or commits after 10:00 PM. Keep the service **up until 12 Dec, 10:0
 
 ## Open questions to settle (the docs don't state them explicitly)
 
-- **How multiple matched rules combine into one decision.** Rules run in priority order (lower first; ties by id codepoint); a matched rule with `stop:true` ends evaluation. The final decision/reasons when several non-stop rules match is not spelled out in the converted text. The original PDFs were re-checked and do not define it. The service makes it one setting, `RULE_COMBINE` = `severity` (strictest matched decision wins, the default) | `last` | `first`; `reason_codes` lists the matched rules' reasons in evaluation order. Night 0 never exercises it. Ask the organizers if possible.
+- **How multiple matched rules combine into one decision.** ANSWERED by the organizers: the strictest matched decision wins (DECLINE > HOLD > APPROVE); `reason_codes` contain reasons only from matched rules whose decision is the winning decision; a duplicate has the same session_id, seq and payload except that `received_at` may differ.
 - Exact grading of `facts` for names not in the keyword table: "not graded; echo null or omit".
 - The **Participant Guidelines** doc (not provided here).
 

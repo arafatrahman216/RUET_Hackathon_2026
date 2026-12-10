@@ -1,0 +1,1010 @@
+{
+ "night": "T-DELIVERY",
+ "description": "Duplicates, PAYLOAD_MISMATCH, an invalid event that never becomes valid (gap timeout), STALE_SEQ for its late copy, an out-of-order wave, every 400 code.",
+ "waves": [
+  {
+   "kind": "ooo",
+   "order": [
+    6,
+    5
+   ]
+  }
+ ],
+ "compiled": {
+  "[T-DELIVERY R-1 FL] HOLD ACCOUNT_TAKEOVER freeze=False stop=False": {
+   "when": {
+    "fact": "f.failed_logins_30m",
+    "op": "gte",
+    "value": 2
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 10000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "FL",
+        "priority": 1,
+        "enabled": true,
+        "text": "[T-DELIVERY R-1 FL] HOLD ACCOUNT_TAKEOVER freeze=False stop=False"
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 10000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "FL",
+        "priority": 1,
+        "enabled": true,
+        "text": "[T-DELIVERY R-1 FL] HOLD ACCOUNT_TAKEOVER freeze=False stop=False"
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "duplicate SESSION_START"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 2,
+    "type": "LOGIN",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "received_at": "2026-12-10T23:00:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 3,
+    "type": "LOGIN",
+    "ts": "2026-12-10T23:01:00+06:00",
+    "received_at": "2026-12-10T23:01:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "note": "invalid: does not take seq 3's turn"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:05:00+06:00",
+    "received_at": "2026-12-10T23:05:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 9900,
+    "facts": {
+     "f.failed_logins_30m": 1
+    }
+   },
+   "note": "waits gap_timeout_ms, gives up seq 3; the lost login is not in history"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 3,
+    "type": "LOGIN",
+    "ts": "2026-12-10T23:01:00+06:00",
+    "received_at": "2026-12-10T23:01:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   },
+   "note": "late copy of a given-up slot"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:05:00+06:00",
+    "received_at": "2026-12-10T23:05:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 9900,
+    "facts": {
+     "f.failed_logins_30m": 1
+    }
+   },
+   "note": "exact duplicate gets the stored answer"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:05:00+06:00",
+    "received_at": "2026-12-10T23:05:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 999,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 409,
+   "body": {
+    "error": "PAYLOAD_MISMATCH"
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:05:00+06:00",
+    "received_at": "2026-12-10T23:05:09+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 9900
+   },
+   "note": "POLICY: received_at is network metadata, ignored when matching duplicates"
+  },
+  {
+   "wave": "ooo",
+   "block": 0,
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 5,
+    "type": "LOGIN",
+    "ts": "2026-12-10T23:06:00+06:00",
+    "received_at": "2026-12-10T23:06:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "ooo",
+   "block": 0,
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 6,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:07:00+06:00",
+    "received_at": "2026-12-10T23:07:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 200,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "FL"
+    ],
+    "actions": [],
+    "balance_after": 9700,
+    "facts": {
+     "f.failed_logins_30m": 2
+    }
+   },
+   "note": "seq 6 arrives first, must wait for seq 5"
+  },
+  {
+   "wave": "seq",
+   "raw": "{not json",
+   "status": 400,
+   "body": {
+    "error": "MALFORMED_JSON"
+   }
+  },
+  {
+   "wave": "seq",
+   "raw": "[1, 2]",
+   "status": 400,
+   "body": {
+    "error": "MALFORMED_JSON"
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 7,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:08:00+06:00",
+    "received_at": "2026-12-10T23:08:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 0,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 7,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:08:00+06:00",
+    "received_at": "2026-12-10T23:08:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 10.5,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 7,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:08:00+06:00",
+    "received_at": "2026-12-10T23:08:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": true,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "a boolean is not an integer"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 7,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:08:00+06:00",
+    "received_at": "2026-12-10T23:08:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": null,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "note": "null counts as missing"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 7,
+    "type": "WIRE",
+    "ts": "2026-12-10T23:08:00+06:00",
+    "received_at": "2026-12-10T23:08:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 50,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "UNKNOWN_TYPE"
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 7,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:08:00+06:00",
+    "received_at": "2026-12-10T23:08:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-404",
+    "amount": 50,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "UNKNOWN_ACCOUNT"
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 7,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:08:00+06:00",
+    "received_at": "2026-12-10T23:08:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 50,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-404",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "UNKNOWN_ACCOUNT"
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-NOPE",
+    "seq": 7,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:08:00+06:00",
+    "received_at": "2026-12-10T23:08:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 50,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "UNKNOWN_SESSION"
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 7,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:08:00+06:00",
+    "received_at": "2026-12-10T23:08:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 50,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop"
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "note": "first_seen key is required even though it may be null"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 7,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:08:00+06:00",
+    "received_at": "2026-12-10T23:08:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 50,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": "10-12-2026"
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 7,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:08:00Z",
+    "received_at": "2026-12-10T23:08:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 50,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 7,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:08:00+06:00",
+    "received_at": "2026-12-10T23:08:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "VIP",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 50,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 7,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:08:00+06:00",
+    "received_at": "2026-12-10T23:08:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 50,
+    "rail": "SWIFT",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:08:00+06:00",
+    "received_at": "2026-12-10T23:08:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 50,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 7,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:08:00+06:00",
+    "received_at": "2026-12-10T23:08:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 50,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    },
+    "memo": null
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "FL"
+    ],
+    "actions": [],
+    "balance_after": 9650,
+    "facts": {
+     "f.failed_logins_30m": 2
+    }
+   },
+   "note": "memo null is allowed; none of the invalid copies changed state"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-DELIVERY",
+    "seq": 8,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:09:00+06:00",
+    "received_at": "2026-12-10T23:09:00+06:00"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

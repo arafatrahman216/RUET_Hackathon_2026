@@ -1,0 +1,582 @@
+{
+ "night": "T-LEDGER",
+ "description": "Hold capacity per Dhaka hour, INTERNAL credit (approve vs hold), verdict edge cases, confirmed-fraud payee, insufficient-funds boundary, facts null on other types.",
+ "waves": [],
+ "compiled": {
+  "[T-LEDGER R-1 CF] DECLINE MULE_ACTIVITY freeze=False stop=True": {
+   "when": {
+    "fact": "counterparty.confirmed_fraud",
+    "op": "eq",
+    "value": true
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "[T-LEDGER R-1 HOLD-ALL] HOLD MULE_ACTIVITY freeze=False stop=False": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 100
+     },
+     {
+      "fact": "account.balance",
+      "op": "gte",
+      "value": 0
+     }
+    ]
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 1,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 10000
+      },
+      {
+       "account_id": "A-2",
+       "customer_id": "C-2",
+       "balance": 0
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "CF",
+        "priority": 0,
+        "enabled": true,
+        "text": "[T-LEDGER R-1 CF] DECLINE MULE_ACTIVITY freeze=False stop=True"
+       },
+       {
+        "id": "HOLD-ALL",
+        "priority": 1,
+        "enabled": true,
+        "text": "[T-LEDGER R-1 HOLD-ALL] HOLD MULE_ACTIVITY freeze=False stop=False"
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:50:00+06:00",
+    "received_at": "2026-12-10T22:50:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 3000,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-2",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "HOLD-ALL"
+    ],
+    "actions": [],
+    "balance_after": 7000,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "account.balance": 10000
+    }
+   },
+   "note": "held INTERNAL transfer does not credit A-2 yet"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 3,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:55:00+06:00",
+    "received_at": "2026-12-10T22:55:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 1000,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-2",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "HOLD-ALL"
+    ],
+    "actions": [],
+    "balance_after": 6000,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "account.balance": 7000
+    }
+   },
+   "note": "capacity 1 for the 22:00 hour already used; approved INTERNAL credits A-2 now"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "received_at": "2026-12-10T23:00:00+06:00",
+    "customer": {
+     "id": "C-2",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-2",
+    "amount": 500,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-5",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "HOLD-ALL"
+    ],
+    "actions": [],
+    "balance_after": 500,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "account.balance": 1000
+    }
+   },
+   "note": "new hour, capacity available again; A-2 had 1000 from the approved INTERNAL"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 5,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T23:01:00+06:00",
+    "received_at": "2026-12-10T23:01:00+06:00",
+    "ref_seq": 2,
+    "verdict": "LEGIT"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 6,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T23:02:00+06:00",
+    "received_at": "2026-12-10T23:02:00+06:00",
+    "ref_seq": 2,
+    "verdict": "FRAUD"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 7,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T23:03:00+06:00",
+    "received_at": "2026-12-10T23:03:00+06:00",
+    "ref_seq": 3,
+    "verdict": "FRAUD"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 8,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T23:04:00+06:00",
+    "received_at": "2026-12-10T23:04:00+06:00",
+    "ref_seq": 1,
+    "verdict": "FRAUD"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 9,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T23:05:00+06:00",
+    "received_at": "2026-12-10T23:05:00+06:00",
+    "ref_seq": 50,
+    "verdict": "FRAUD"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 10,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T23:06:00+06:00",
+    "received_at": "2026-12-10T23:06:00+06:00",
+    "customer": {
+     "id": "C-2",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-2",
+    "amount": 4000,
+    "biller_category": "GAS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 3500
+   },
+   "note": "A-2 = 500 + 3000 credited by LEGIT on the held INTERNAL seq 2; second verdict did nothing"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 11,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T23:07:00+06:00",
+    "received_at": "2026-12-10T23:07:00+06:00",
+    "customer": {
+     "id": "C-2",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-2",
+    "amount": 3500,
+    "biller_category": "GAS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "HOLD-ALL"
+    ],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {
+     "counterparty.confirmed_fraud": null,
+     "account.balance": 3500
+    }
+   },
+   "note": "balance equal to amount is enough; confirmed_fraud is null on a bill payment"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 12,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T23:08:00+06:00",
+    "received_at": "2026-12-10T23:08:00+06:00",
+    "ref_seq": 4,
+    "verdict": "FRAUD"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 13,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T23:09:00+06:00",
+    "received_at": "2026-12-10T23:09:00+06:00",
+    "customer": {
+     "id": "C-2",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-2",
+    "amount": 50,
+    "card_id": "K-2",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 450,
+    "facts": {
+     "counterparty.confirmed_fraud": null,
+     "account.balance": 500
+    }
+   },
+   "note": "FRAUD on held seq 4 released 500 to A-2"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 14,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:10:00+06:00",
+    "received_at": "2026-12-10T23:10:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 10,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-2",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "CF"
+    ],
+    "actions": [],
+    "balance_after": 6000,
+    "facts": {
+     "counterparty.confirmed_fraud": true,
+     "account.balance": 6000
+    }
+   },
+   "note": "FRAUD verdict on a transfer to A-2 marks A-2 as a fraudster, whatever was decided"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 15,
+    "type": "REMITTANCE_IN",
+    "ts": "2026-12-10T23:11:00+06:00",
+    "received_at": "2026-12-10T23:11:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 1,
+    "source_country": "MY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 6001
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-LEDGER",
+    "seq": 16,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:12:00+06:00",
+    "received_at": "2026-12-10T23:12:00+06:00"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

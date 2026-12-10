@@ -1,0 +1,704 @@
+{
+ "night": "T-COMBINE",
+ "description": "How several matched rules combine; priority + id tie-break; stop as allow-list and as escalation cap; freeze from a non-deciding DECLINE rule; disabled rule.",
+ "waves": [],
+ "compiled": {
+  "[T-COMBINE R-1 C-APPR] APPROVE NONE freeze=False stop=False": {
+   "when": {
+    "fact": "txn.hour",
+    "op": "gte",
+    "value": 0
+   },
+   "then": {
+    "decision": "APPROVE",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "[T-COMBINE R-1 B-DECL] DECLINE ACCOUNT_TAKEOVER freeze=False stop=False": {
+   "when": {
+    "fact": "event.amount",
+    "op": "gte",
+    "value": 5000
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "[T-COMBINE R-1 Z-OFF] DECLINE ACCOUNT_TAKEOVER freeze=True stop=True": {
+   "when": {
+    "fact": "f.out_count_10m",
+    "op": "gte",
+    "value": 0
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": true
+   },
+   "stop": true
+  },
+  "[T-COMBINE R-1 A-HOLD] HOLD MULE_ACTIVITY freeze=False stop=False": {
+   "when": {
+    "fact": "event.amount",
+    "op": "gte",
+    "value": 1000
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "[T-COMBINE R-1 B-AAA] HOLD SOCIAL_ENGINEERING_SCAM freeze=False stop=False": {
+   "when": {
+    "fact": "event.amount",
+    "op": "gte",
+    "value": 5000
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "SOCIAL_ENGINEERING_SCAM",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "[T-COMBINE R-1 D-ALLOW] APPROVE NONE freeze=False stop=True": {
+   "when": {
+    "fact": "event.counterparty.name",
+    "op": "eq",
+    "value": "Trusted Co"
+   },
+   "then": {
+    "decision": "APPROVE",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "[T-COMBINE R-2 H-STOP] HOLD ACCOUNT_TAKEOVER freeze=False stop=True": {
+   "when": {
+    "fact": "event.amount",
+    "op": "gte",
+    "value": 50000
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "[T-COMBINE R-2 K-FRZ] DECLINE DORMANT_REACTIVATION freeze=True stop=False": {
+   "when": {
+    "fact": "event.amount",
+    "op": "gte",
+    "value": 3000
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "DORMANT_REACTIVATION",
+    "freeze": true
+   },
+   "stop": false
+  },
+  "[T-COMBINE R-2 L-DEC] DECLINE MULE_ACTIVITY freeze=False stop=False": {
+   "when": {
+    "fact": "event.amount",
+    "op": "gte",
+    "value": 3000
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "[T-COMBINE R-2 M-NONE] HOLD NONE freeze=False stop=False": {
+   "when": {
+    "fact": "event.amount",
+    "op": "gte",
+    "value": 3000
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-COMBINE",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "received_at": "2026-12-10T23:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 10,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 100000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "C-APPR",
+        "priority": 30,
+        "enabled": true,
+        "text": "[T-COMBINE R-1 C-APPR] APPROVE NONE freeze=False stop=False"
+       },
+       {
+        "id": "B-DECL",
+        "priority": 20,
+        "enabled": true,
+        "text": "[T-COMBINE R-1 B-DECL] DECLINE ACCOUNT_TAKEOVER freeze=False stop=False"
+       },
+       {
+        "id": "Z-OFF",
+        "priority": 1,
+        "enabled": false,
+        "text": "[T-COMBINE R-1 Z-OFF] DECLINE ACCOUNT_TAKEOVER freeze=True stop=True"
+       },
+       {
+        "id": "A-HOLD",
+        "priority": 10,
+        "enabled": true,
+        "text": "[T-COMBINE R-1 A-HOLD] HOLD MULE_ACTIVITY freeze=False stop=False"
+       },
+       {
+        "id": "B-AAA",
+        "priority": 20,
+        "enabled": true,
+        "text": "[T-COMBINE R-1 B-AAA] HOLD SOCIAL_ENGINEERING_SCAM freeze=False stop=False"
+       },
+       {
+        "id": "D-ALLOW",
+        "priority": 5,
+        "enabled": true,
+        "text": "[T-COMBINE R-1 D-ALLOW] APPROVE NONE freeze=False stop=True"
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-COMBINE",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "received_at": "2026-12-10T23:00:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 500,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "C-APPR"
+    ],
+    "actions": [],
+    "balance_after": 99500,
+    "facts": {
+     "txn.hour": 23
+    }
+   },
+   "note": "only C-APPR matches; disabled Z-OFF's fact must not be echoed",
+   "absent_facts": [
+    "f.out_count_10m"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-COMBINE",
+    "seq": 3,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:01:00+06:00",
+    "received_at": "2026-12-10T23:01:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 2000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "A-HOLD",
+     "C-APPR"
+    ],
+    "actions": [],
+    "balance_after": 97500
+   },
+   "note": "HOLD + later APPROVE: strictest wins; NONE dropped from reasons"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-COMBINE",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:02:00+06:00",
+    "received_at": "2026-12-10T23:02:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 6000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "A-HOLD",
+     "B-AAA",
+     "B-DECL",
+     "C-APPR"
+    ],
+    "actions": [],
+    "balance_after": 97500
+   },
+   "note": "tie at 20: B-AAA before B-DECL (codepoint); DECLINE wins; reasons only from DECLINE rules"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-COMBINE",
+    "seq": 5,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:03:00+06:00",
+    "received_at": "2026-12-10T23:03:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 6000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "Some Bank",
+     "name": "Trusted Co",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "D-ALLOW"
+    ],
+    "actions": [],
+    "balance_after": 91500
+   },
+   "note": "APPROVE + stop acts as an allow-list"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-COMBINE",
+    "seq": 6,
+    "type": "RULES_UPDATE",
+    "ts": "2026-12-10T23:04:00+06:00",
+    "received_at": "2026-12-10T23:04:00+06:00",
+    "rules": {
+     "version": "R-2",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "H-STOP",
+       "priority": 10,
+       "enabled": true,
+       "text": "[T-COMBINE R-2 H-STOP] HOLD ACCOUNT_TAKEOVER freeze=False stop=True"
+      },
+      {
+       "id": "K-FRZ",
+       "priority": 20,
+       "enabled": true,
+       "text": "[T-COMBINE R-2 K-FRZ] DECLINE DORMANT_REACTIVATION freeze=True stop=False"
+      },
+      {
+       "id": "L-DEC",
+       "priority": 30,
+       "enabled": true,
+       "text": "[T-COMBINE R-2 L-DEC] DECLINE MULE_ACTIVITY freeze=False stop=False"
+      },
+      {
+       "id": "M-NONE",
+       "priority": 40,
+       "enabled": true,
+       "text": "[T-COMBINE R-2 M-NONE] HOLD NONE freeze=False stop=False"
+      }
+     ]
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-COMBINE",
+    "seq": 7,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:05:00+06:00",
+    "received_at": "2026-12-10T23:05:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 60000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "H-STOP"
+    ],
+    "actions": [],
+    "balance_after": 31500
+   },
+   "note": "HOLD + stop: later DECLINE+freeze rules are never evaluated"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-COMBINE",
+    "seq": 8,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:06:00+06:00",
+    "received_at": "2026-12-10T23:06:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 4000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "DORMANT_REACTIVATION",
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "K-FRZ",
+     "L-DEC",
+     "M-NONE"
+    ],
+    "actions": [
+     {
+      "type": "FREEZE",
+      "account_id": "A-1"
+     }
+    ],
+    "balance_after": 31500
+   },
+   "note": "freeze because ANY matched DECLINE rule has freeze"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-COMBINE",
+    "seq": 9,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T23:07:00+06:00",
+    "received_at": "2026-12-10T23:07:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 10,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 31500
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-COMBINE",
+    "seq": 10,
+    "type": "SALARY_CREDIT",
+    "ts": "2026-12-10T23:08:00+06:00",
+    "received_at": "2026-12-10T23:08:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 1000,
+    "source": "Acme"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 32500
+   },
+   "note": "money in is credited even when frozen"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-COMBINE",
+    "seq": 11,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T23:09:00+06:00",
+    "received_at": "2026-12-10T23:09:00+06:00",
+    "ref_seq": 3,
+    "verdict": "FRAUD"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-COMBINE",
+    "seq": 12,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T23:10:00+06:00",
+    "received_at": "2026-12-10T23:10:00+06:00",
+    "ref_seq": 7,
+    "verdict": "LEGIT"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-COMBINE",
+    "seq": 13,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T23:11:00+06:00",
+    "received_at": "2026-12-10T23:11:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 50,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 34500
+   },
+   "note": "FRAUD on held seq 3 released 2000; LEGIT on seq 7 captured (no change)"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-COMBINE",
+    "seq": 14,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:12:00+06:00",
+    "received_at": "2026-12-10T23:12:00+06:00"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

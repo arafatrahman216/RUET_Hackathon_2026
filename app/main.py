@@ -48,7 +48,7 @@ def err(status: int, code: str) -> JSONResponse:
     return JSONResponse(status_code=status, content={"error": code})
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])   # HEAD: uptime monitors ping with it
 async def health():
     return {"status": "ok"}
 

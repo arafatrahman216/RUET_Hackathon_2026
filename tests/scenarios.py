@@ -105,7 +105,9 @@ rs2 = ruleset([
     rule("R-C", 5, TXT["out10_dec_ato_freeze"], enabled=False),
     rule("R-D", 20, TXT["hour_approve_cont"]),
 ])
-SEV = ("decision", "reason_codes")
+# Combination policy CONFIRMED by the organizers (strictest wins; reasons only from rules with the
+# winning decision), so these checks are graded strictly now.
+SEV = ()
 scenario("E1 Rule engine order", "Tie broken by id (R-A before R-B), stop, disabled rule ignored (and its facts), default HOLD after RULES_UPDATE.", [
     step(start(S, [("A-1", 100000)], rs2), 200, ACK, "Rule engine"),
     step(transfer(S, 2, T(60), "A-1", 6000), 200,
@@ -113,15 +115,15 @@ scenario("E1 Rule engine order", "Tie broken by id (R-A before R-B), stop, disab
          "Rule engine", "R-A (id < R-B) matches with stop; disabled R-C would freeze; R-C's f.out_count_10m not in facts"),
     step(transfer(S, 3, T(61), "A-1", 2000), 200,
          money("HOLD", ["MULE_ACTIVITY"], ["R-B", "R-D"], 98000, facts={"txn.hour": 22}),
-         "Rule engine", "two non-stop matches: HOLD (R-B) + APPROVE (R-D)", assume=SEV + ("balance_after",)),
+         "Rule engine", "two non-stop matches: HOLD (R-B) + APPROVE (R-D); reasons only from the HOLD rule"),
     step(transfer(S, 4, T(62), "A-1", 500), 200,
          money("APPROVE", ["NONE"], ["R-D"], 97500, facts={"txn.hour": 22}),
-         "Rule engine", "only R-D", assume=("balance_after",)),
+         "Rule engine", "only R-D"),
     step(rules_update(S, 5, T(63), ruleset([rule("R-E", 1, TXT["amt_huge_dec"])],
                                            default=("HOLD", "DORMANT_REACTIVATION"))), 200, ACK, "Rule engine"),
     step(transfer(S, 6, T(64), "A-1", 100), 200,
          money("HOLD", ["DORMANT_REACTIVATION"], [], 97400, facts={}),
-         "Rule engine", "no match -> default HOLD reserves money", assume=("balance_after",)),
+         "Rule engine", "no match -> default HOLD reserves money"),
     step(end(S, 7, T(65)), 200, ACK, "Rule engine"),
 ])
 
