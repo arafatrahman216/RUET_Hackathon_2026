@@ -1,0 +1,300 @@
+{
+ "night": "T-NONE",
+ "description": "Organizer clarification: when several reason codes include NONE, NONE is left out. Also: reasons only from rules with the winning decision, NONE first or last.",
+ "waves": [],
+ "compiled": {
+  "[T-NONE R-1 H-NONE] HOLD NONE freeze=False stop=False": {
+   "when": {
+    "fact": "event.amount",
+    "op": "gte",
+    "value": 100
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "[T-NONE R-1 H-MULE] HOLD MULE_ACTIVITY freeze=False stop=False": {
+   "when": {
+    "fact": "event.amount",
+    "op": "gte",
+    "value": 100
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "[T-NONE R-1 H-ATO] HOLD ACCOUNT_TAKEOVER freeze=False stop=False": {
+   "when": {
+    "fact": "event.amount",
+    "op": "gte",
+    "value": 5000
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "[T-NONE R-1 H-NONE2] HOLD NONE freeze=False stop=False": {
+   "when": {
+    "fact": "event.amount",
+    "op": "gte",
+    "value": 5000
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "[T-NONE R-1 A-NONE] APPROVE NONE freeze=False stop=False": {
+   "when": {
+    "fact": "event.amount",
+    "op": "gte",
+    "value": 1
+   },
+   "then": {
+    "decision": "APPROVE",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-NONE",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 10,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 100000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "H-NONE",
+        "priority": 10,
+        "enabled": true,
+        "text": "[T-NONE R-1 H-NONE] HOLD NONE freeze=False stop=False"
+       },
+       {
+        "id": "H-MULE",
+        "priority": 20,
+        "enabled": true,
+        "text": "[T-NONE R-1 H-MULE] HOLD MULE_ACTIVITY freeze=False stop=False"
+       },
+       {
+        "id": "H-ATO",
+        "priority": 30,
+        "enabled": true,
+        "text": "[T-NONE R-1 H-ATO] HOLD ACCOUNT_TAKEOVER freeze=False stop=False"
+       },
+       {
+        "id": "H-NONE2",
+        "priority": 40,
+        "enabled": true,
+        "text": "[T-NONE R-1 H-NONE2] HOLD NONE freeze=False stop=False"
+       },
+       {
+        "id": "A-NONE",
+        "priority": 50,
+        "enabled": true,
+        "text": "[T-NONE R-1 A-NONE] APPROVE NONE freeze=False stop=False"
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-NONE",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "received_at": "2026-12-10T23:00:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 50,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "A-NONE"
+    ],
+    "actions": [],
+    "balance_after": 99950
+   },
+   "note": "only an APPROVE/NONE rule: nothing to report -> [NONE]"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-NONE",
+    "seq": 3,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:01:00+06:00",
+    "received_at": "2026-12-10T23:01:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 200,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "H-NONE",
+     "H-MULE",
+     "A-NONE"
+    ],
+    "actions": [],
+    "balance_after": 99750
+   },
+   "note": "HOLD/NONE then HOLD/MULE: NONE dropped"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-NONE",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:02:00+06:00",
+    "received_at": "2026-12-10T23:02:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 3000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-1",
+    "amount": 6000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Some Bank",
+     "name": "Shop",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY",
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "H-NONE",
+     "H-MULE",
+     "H-ATO",
+     "H-NONE2",
+     "A-NONE"
+    ],
+    "actions": [],
+    "balance_after": 93750
+   },
+   "note": "two fraud reasons in evaluation order, NONE (first and last) dropped"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-NONE",
+    "seq": 5,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:03:00+06:00",
+    "received_at": "2026-12-10T23:03:00+06:00"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

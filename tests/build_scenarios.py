@@ -376,6 +376,32 @@ def operators():
     n.save("05_operators.json")
 
 
+def reasons_none():
+    n = Night("T-NONE", "Organizer clarification: when several reason codes include NONE, NONE is left out. "
+                        "Also: reasons only from rules with the winning decision, NONE first or last.")
+    C = cust("C-1")
+    amt = lambda v: leaf("event.amount", "gte", v)                                   # noqa: E731
+    rs = n.ruleset("R-1", [
+        ("H-NONE", 10, amt(100), "HOLD", "NONE", False, False),              # NONE first
+        ("H-MULE", 20, amt(100), "HOLD", "MULE_ACTIVITY", False, False),
+        ("H-ATO", 30, amt(5000), "HOLD", "ACCOUNT_TAKEOVER", False, False),
+        ("H-NONE2", 40, amt(5000), "HOLD", "NONE", False, False),            # NONE last
+        ("A-NONE", 50, amt(1), "APPROVE", "NONE", False, False),
+    ])
+    n.send(n.start(ts(22, 0), [("A-1", "C-1", 100000)], 10, rs), 200, ACK)
+    n.send(transfer(n, 2, ts(23, 0), C, "A-1", 50, "X-1"), 200,
+           money("APPROVE", ["NONE"], ["A-NONE"], 99950),
+           note="only an APPROVE/NONE rule: nothing to report -> [NONE]")
+    n.send(transfer(n, 3, ts(23, 1), C, "A-1", 200, "X-1"), 200,
+           money("HOLD", ["MULE_ACTIVITY"], ["H-NONE", "H-MULE", "A-NONE"], 99750),
+           note="HOLD/NONE then HOLD/MULE: NONE dropped")
+    n.send(transfer(n, 4, ts(23, 2), C, "A-1", 6000, "X-1"), 200,
+           money("HOLD", ["MULE_ACTIVITY", "ACCOUNT_TAKEOVER"], ["H-NONE", "H-MULE", "H-ATO", "H-NONE2", "A-NONE"], 93750),
+           note="two fraud reasons in evaluation order, NONE (first and last) dropped")
+    n.send(n.ev(5, "SESSION_END", ts(23, 3)), 200, ACK)
+    n.save("07_reasons_none.json")
+
+
 def rush():
     n = Night("T-RUSH", "Rush hour: 30 withdrawals from one account arrive at once in shuffled order; "
                         "only the first 10 by seq fit the balance. Empty ruleset: the default applies.")
@@ -402,5 +428,6 @@ if __name__ == "__main__":
     delivery()
     features()
     operators()
+    reasons_none()
     rush()
     print("scenarios written to", OUT)

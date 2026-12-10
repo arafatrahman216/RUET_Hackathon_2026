@@ -57,7 +57,7 @@ async def health():
 async def decide(request: Request):
     try:
         ev = json.loads(await request.body())
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError, RecursionError):   # RecursionError: absurdly deep nesting
         return err(400, "MALFORMED_JSON")
     try:
         validate_envelope(ev)
@@ -72,6 +72,9 @@ async def decide(request: Request):
             status, body = await ordered(session, ev)
     except ApiError as e:
         return err(e.status, e.code)
+    except Exception:  # noqa: BLE001 — last line of defence: always answer JSON, never an HTML 500 page
+        log.exception("unexpected error on %s", str(ev)[:200])
+        return err(500, "INTERNAL_ERROR")
     return JSONResponse(status_code=status, content=body)
 
 
@@ -89,7 +92,11 @@ async def session_start(ev: dict) -> tuple[int, dict]:
             result = (200, dict(ACK))
         except Exception as e:  # noqa: BLE001 — night still exists, no rules: default applies
             log.exception("SESSION_START compile crashed: %s", e)
-            s.ruleset = CompiledRuleset(rules.get("version", ""), rules["default"], [])
+            default = rules.get("default")
+            if not (isinstance(default, dict) and default.get("decision") in ("APPROVE", "HOLD", "DECLINE")
+                    and isinstance(default.get("reason"), str)):
+                default = {"decision": "APPROVE", "reason": "NONE"}
+            s.ruleset = CompiledRuleset(str(rules.get("version", "")), default, [])
             result = COMPILE_FAILED
         record(s, ev, result)
         return result
@@ -154,7 +161,12 @@ async def drain(s: Session) -> None:
     progressed = False
     while s.next_seq in s.pending:
         ev = s.pending.pop(s.next_seq)
-        record(s, ev, await handle(s, ev))
+        try:
+            result = await handle(s, ev)
+        except Exception:  # noqa: BLE001 — a bug on one event must not stall the night on its seq
+            log.exception("%s seq %s crashed", s.session_id, ev.get("seq"))
+            result = (500, {"error": "INTERNAL_ERROR"})
+        record(s, ev, result)
         s.next_seq += 1
         progressed = True
     if progressed:
